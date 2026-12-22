@@ -1,0 +1,2 @@
+@forelse($wishes as $wish)<article class="personal-wish" data-wish-id="{{ $wish->id }}"><div><span class="personal-avatar" aria-hidden="true">{{ mb_substr($wish->sender,0,1) }}</span><b>{{ $wish->sender }}</b><small>{{ \Carbon\Carbon::parse($wish->time)->format('H:i · d/m') }}</small></div><p class="wish-text">{{ $wish->message }}</p><span class="personal-heart" aria-hidden="true">♡</span></article>
+@empty<div class="wish-empty personal-empty"><span aria-hidden="true">💌</span><p>Chưa có lời chúc. Hãy là người đầu tiên làm bạn ấy mỉm cười!</p></div>@endforelse

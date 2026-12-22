@@ -1,0 +1,11 @@
+# Laragon > Menu > Apache > sites-enabled: use a virtual host with this DocumentRoot.
+# Enable mod_rewrite. Add sinh-nhat.test to 127.0.0.1 in the Windows hosts file.
+<VirtualHost *:80>
+    ServerName sinh-nhat.test
+    DocumentRoot "D:/code/Website_Goc_ky_niem/sinh-nhat/public"
+    <Directory "D:/code/Website_Goc_ky_niem/sinh-nhat/public">
+        AllowOverride All
+        Require all granted
+        DirectoryIndex index.php
+    </Directory>
+</VirtualHost>

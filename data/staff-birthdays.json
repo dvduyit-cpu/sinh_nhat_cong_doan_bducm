@@ -1,0 +1,527 @@
+[
+  {
+    "name": "Trịnh Huỳnh An",
+    "unit": "Lãnh đạo",
+    "day": 15,
+    "month": 4,
+    "gender": "male"
+  },
+  {
+    "name": "Đinh Chí Hiếu",
+    "unit": "Lãnh đạo",
+    "day": 18,
+    "month": 9,
+    "gender": "male"
+  },
+  {
+    "name": "Trần Đức Long",
+    "unit": "VP. BGH",
+    "day": 29,
+    "month": 12,
+    "gender": "male"
+  },
+  {
+    "name": "Lưu Thùy Linh",
+    "unit": "VP. BGH",
+    "day": 6,
+    "month": 6,
+    "gender": "female"
+  },
+  {
+    "name": "Ngô Nhã Trân",
+    "unit": "VP. BGH",
+    "day": 20,
+    "month": 12,
+    "gender": "female"
+  },
+  {
+    "name": "Phạm Trung Tính",
+    "unit": "VP. BGH",
+    "day": 1,
+    "month": 1,
+    "gender": "male"
+  },
+  {
+    "name": "Lâm Tấn Tài",
+    "unit": "VP. BGH",
+    "day": 24,
+    "month": 4,
+    "gender": "male"
+  },
+  {
+    "name": "Lưu Thảo Nhi",
+    "unit": "VP. BGH",
+    "day": 15,
+    "month": 2,
+    "gender": "female"
+  },
+  {
+    "name": "Lê Ngọc Nữ",
+    "unit": "ĐTKT&BĐCL",
+    "day": 15,
+    "month": 2,
+    "gender": "female"
+  },
+  {
+    "name": "Võ Thị Lam Linh",
+    "unit": "ĐTKT&BĐCL",
+    "day": 6,
+    "month": 8,
+    "gender": "female"
+  },
+  {
+    "name": "Lê Nguyễn Triệu Tiến",
+    "unit": "ĐTKT&BĐCL",
+    "day": 21,
+    "month": 10,
+    "gender": "male"
+  },
+  {
+    "name": "Nguyễn Quân",
+    "unit": "ĐTKT&BĐCL",
+    "day": 4,
+    "month": 12,
+    "gender": "male"
+  },
+  {
+    "name": "Nguyễn Thạnh Hưng",
+    "unit": "P. Tuyển sinh",
+    "day": 16,
+    "month": 10,
+    "gender": "male"
+  },
+  {
+    "name": "Nguyễn Thị Thanh Thúy",
+    "unit": "ĐTKT&ĐBCL",
+    "day": 23,
+    "month": 6,
+    "gender": "female"
+  },
+  {
+    "name": "Trần Nguyệt Thái Châu",
+    "unit": "P. ĐTKT&ĐBCL",
+    "day": 18,
+    "month": 1,
+    "gender": "female"
+  },
+  {
+    "name": "Đặng Thị Minh Thu",
+    "unit": "P. ĐTKT&ĐBCL",
+    "day": 8,
+    "month": 4,
+    "gender": "female"
+  },
+  {
+    "name": "Liệt Thoại Phương Lan",
+    "unit": "P. ĐTKT&ĐBCL",
+    "day": 24,
+    "month": 8,
+    "gender": "female"
+  },
+  {
+    "name": "Trần Thanh Nhàn",
+    "unit": "P. ĐTKT&ĐBCL",
+    "day": 27,
+    "month": 4,
+    "gender": "female"
+  },
+  {
+    "name": "Trần Thanh Thúy",
+    "unit": "P. ĐTKT&ĐBCL",
+    "day": 30,
+    "month": 11,
+    "gender": "female"
+  },
+  {
+    "name": "Nguyễn Văn Mạnh",
+    "unit": "P. ĐTKT&ĐBCL",
+    "day": 15,
+    "month": 10,
+    "gender": "male"
+  },
+  {
+    "name": "Nguyễn Mai Thy",
+    "unit": "P. ĐTKT&ĐBCL",
+    "day": 8,
+    "month": 11,
+    "gender": "female"
+  },
+  {
+    "name": "Trần Thị Minh Khương",
+    "unit": "P. ĐTKT&ĐBCL",
+    "day": 2,
+    "month": 4,
+    "gender": "female"
+  },
+  {
+    "name": "Nguyễn Thi Khắc Phụng",
+    "unit": "TT NN&TH",
+    "day": 9,
+    "month": 9,
+    "gender": "female"
+  },
+  {
+    "name": "Nguyễn Ngọc Ảnh",
+    "unit": "QHDN&KN",
+    "day": 12,
+    "month": 5,
+    "gender": "female"
+  },
+  {
+    "name": "Nguyễn Chí Thanh",
+    "unit": "ĐTKT&BĐCL",
+    "day": 8,
+    "month": 1,
+    "gender": "male"
+  },
+  {
+    "name": "Lý Tòng Hải",
+    "unit": "ĐTKT&BĐCL",
+    "day": 18,
+    "month": 5,
+    "gender": "male"
+  },
+  {
+    "name": "Ngô Mai Lý",
+    "unit": "CTSV&ĐH",
+    "day": 20,
+    "month": 11,
+    "gender": "female"
+  },
+  {
+    "name": "Quách Minh Sang",
+    "unit": "CTSV&ĐH",
+    "day": 13,
+    "month": 12,
+    "gender": "male"
+  },
+  {
+    "name": "Đoái Phước Hiếu",
+    "unit": "CTSV&ĐH",
+    "day": 19,
+    "month": 10,
+    "gender": "male"
+  },
+  {
+    "name": "Nguyễn Đông Kiều",
+    "unit": "CTSV&ĐH",
+    "day": 29,
+    "month": 11,
+    "gender": "female"
+  },
+  {
+    "name": "Trần Thuận Thiên",
+    "unit": "CTSV&ĐH",
+    "day": 22,
+    "month": 9,
+    "gender": "male"
+  },
+  {
+    "name": "Ngô Gia Huy",
+    "unit": "CTSV&ĐH",
+    "day": 26,
+    "month": 3,
+    "gender": "male"
+  },
+  {
+    "name": "Ngô Thị Thảo",
+    "unit": "P. HC-TH",
+    "day": 20,
+    "month": 9,
+    "gender": "female"
+  },
+  {
+    "name": "Nguyễn Thị Bích Thủy",
+    "unit": "P. HC-TH",
+    "day": 25,
+    "month": 11,
+    "gender": "female"
+  },
+  {
+    "name": "Phạm An Bình",
+    "unit": "P. HC-TH",
+    "day": 22,
+    "month": 2,
+    "gender": "male"
+  },
+  {
+    "name": "Nguyễn Trọng Tiến",
+    "unit": "P. HC-TH",
+    "day": 30,
+    "month": 6,
+    "gender": "male"
+  },
+  {
+    "name": "Văn Như Thư",
+    "unit": "P. HC-TH",
+    "day": 24,
+    "month": 1,
+    "gender": "female"
+  },
+  {
+    "name": "Phạm Ngọc Cầm",
+    "unit": "P. HC-TH",
+    "day": 19,
+    "month": 9,
+    "gender": "female"
+  },
+  {
+    "name": "Vũ Xuân Triễn",
+    "unit": "P. HC-TH",
+    "day": 1,
+    "month": 1,
+    "gender": "male"
+  },
+  {
+    "name": "Lý Thu Đông",
+    "unit": "P. HC-TH",
+    "day": 3,
+    "month": 8,
+    "gender": "female"
+  },
+  {
+    "name": "Trần Kim Lánh",
+    "unit": "P. HC-TH",
+    "day": 1,
+    "month": 1,
+    "gender": "female"
+  },
+  {
+    "name": "Lê Quang Vinh",
+    "unit": "P. HC-TH",
+    "day": 10,
+    "month": 1,
+    "gender": "male"
+  },
+  {
+    "name": "Dương Trường Giang",
+    "unit": "P. HC-TH",
+    "day": 10,
+    "month": 6,
+    "gender": "male"
+  },
+  {
+    "name": "Trần Văn Công",
+    "unit": "P. HC-TH",
+    "day": 1,
+    "month": 1,
+    "gender": "male"
+  },
+  {
+    "name": "Châu Thị Hồng",
+    "unit": "P. KT",
+    "day": 1,
+    "month": 9,
+    "gender": "female"
+  },
+  {
+    "name": "Đinh Xuân Dũng",
+    "unit": "P. KT",
+    "day": 16,
+    "month": 12,
+    "gender": "male"
+  },
+  {
+    "name": "Nguyễn Thanh Lan",
+    "unit": "P. KT",
+    "day": 24,
+    "month": 4,
+    "gender": "female"
+  },
+  {
+    "name": "Lê Út Em",
+    "unit": "P. KT",
+    "day": 14,
+    "month": 1,
+    "gender": "male"
+  },
+  {
+    "name": "Nguyễn Văn Ngoan",
+    "unit": "P. KT",
+    "day": 20,
+    "month": 3,
+    "gender": "male"
+  },
+  {
+    "name": "Trần Nguyễn Việt Linh",
+    "unit": "P. Tuyển sinh",
+    "day": 22,
+    "month": 5,
+    "gender": "male"
+  },
+  {
+    "name": "Nguyễn Chí Huynh",
+    "unit": "P. Tuyển sinh",
+    "day": 5,
+    "month": 3,
+    "gender": "male"
+  },
+  {
+    "name": "Thái Văn Sữa",
+    "unit": "P. Tuyển sinh",
+    "day": 27,
+    "month": 12,
+    "gender": "male"
+  },
+  {
+    "name": "Huỳnh Vân Anh",
+    "unit": "P. Tuyển sinh",
+    "day": 20,
+    "month": 9,
+    "gender": "female"
+  },
+  {
+    "name": "Trần Thanh Toàn",
+    "unit": "P. Tuyển sinh",
+    "day": 8,
+    "month": 5,
+    "gender": "male"
+  },
+  {
+    "name": "Nguyễn Văn Sửu",
+    "unit": "P. Tuyển sinh",
+    "day": 2,
+    "month": 2,
+    "gender": "male"
+  },
+  {
+    "name": "Trịnh Ngọc Cầm",
+    "unit": "P. Tuyển sinh",
+    "day": 9,
+    "month": 1,
+    "gender": "male"
+  },
+  {
+    "name": "Nguyễn Kiều Ni",
+    "unit": "P. Tuyển sinh",
+    "day": 21,
+    "month": 10,
+    "gender": "female"
+  },
+  {
+    "name": "Nguyễn Nhật Duy",
+    "unit": "P. Tuyển sinh",
+    "day": 19,
+    "month": 6,
+    "gender": "male"
+  },
+  {
+    "name": "Trần Hoàng Khả",
+    "unit": "P. Tuyển sinh",
+    "day": 30,
+    "month": 11,
+    "gender": "male"
+  },
+  {
+    "name": "Chế Thị Huệ",
+    "unit": "TT NN&TH",
+    "day": 15,
+    "month": 11,
+    "gender": "female"
+  },
+  {
+    "name": "Lê Ngọc Trân",
+    "unit": "TT NN&TH",
+    "day": 19,
+    "month": 9,
+    "gender": "female"
+  },
+  {
+    "name": "Vương Gia Phú",
+    "unit": "TT NN&TH",
+    "day": 21,
+    "month": 2,
+    "gender": "male"
+  },
+  {
+    "name": "Nguyễn Thảo Nguyên",
+    "unit": "TT NN&TH",
+    "day": 1,
+    "month": 8,
+    "gender": "female"
+  },
+  {
+    "name": "Đặng Thị Triệu Vy",
+    "unit": "TT NN&TH",
+    "day": 18,
+    "month": 10,
+    "gender": "female"
+  },
+  {
+    "name": "Đặng Việt Duy",
+    "unit": "TT NN&TH",
+    "day": 10,
+    "month": 9,
+    "gender": "male"
+  },
+  {
+    "name": "Nguyễn Ngọc Thưng",
+    "unit": "TT NN&TH",
+    "day": 15,
+    "month": 9,
+    "gender": "male"
+  },
+  {
+    "name": "Đặng Minh Khãi",
+    "unit": "TT NN&TH",
+    "day": 5,
+    "month": 11,
+    "gender": "male"
+  },
+  {
+    "name": "Huỳnh Phương Thúy",
+    "unit": "TT NN&TH",
+    "day": 28,
+    "month": 5,
+    "gender": "female"
+  },
+  {
+    "name": "Lưu Đức Thượng",
+    "unit": "QHDN&KN",
+    "day": 29,
+    "month": 8,
+    "gender": "male"
+  },
+  {
+    "name": "Lê Nhật Trường",
+    "unit": "QHDN&KN",
+    "day": 21,
+    "month": 6,
+    "gender": "male"
+  },
+  {
+    "name": "Dương Thanh Linh",
+    "unit": "TT NN-TH",
+    "day": 14,
+    "month": 6,
+    "gender": "male"
+  },
+  {
+    "name": "Nguyễn Hoàng Khởi",
+    "unit": "Tổ NCKH",
+    "day": 15,
+    "month": 2,
+    "gender": "male"
+  },
+  {
+    "name": "Lê Trung Hậu",
+    "unit": "Tổ NCKH",
+    "day": 17,
+    "month": 7,
+    "gender": "male"
+  },
+  {
+    "name": "Phạm Đạt Lợi",
+    "unit": "Tổ NCKH",
+    "day": 7,
+    "month": 11,
+    "gender": "male"
+  },
+  {
+    "name": "Nguyễn Anh Duy",
+    "unit": "Tổ NCKH",
+    "day": 19,
+    "month": 9,
+    "gender": "male"
+  }
+]

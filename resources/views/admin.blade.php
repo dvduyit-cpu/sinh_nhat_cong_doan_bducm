@@ -1,0 +1,13 @@
+@extends('layout')
+@section('title','Quản trị sinh nhật | Góc kỷ niệm')
+@section('content')
+<h1>Quản trị sinh nhật</h1>
+@if(!session('admin'))<section class="panel narrow"><h2>{{ $configured?'Đăng nhập':'Thiết lập mật khẩu lần đầu' }}</h2><form method="post" action="{{ route($configured?'admin.login':'admin.setup') }}">@csrf<label>Mật khẩu<input type="password" name="password" required autocomplete="{{ $configured?'current-password':'new-password' }}" @if(!$configured) minlength="12" @endif></label><button>Tiếp tục</button></form><p>{{ $configured?'Nhập mật khẩu quản trị để tiếp tục.':'Mật khẩu ít nhất 12 ký tự. Thiết lập trước khi chia sẻ website.' }}</p></section>
+@else
+<form class="right" method="post" action="{{ route('admin.logout') }}">@csrf<button class="secondary">Đăng xuất</button></form>
+<section class="panel"><h2>Thêm thành viên</h2><p>Nữ tự dùng thiệp hồng. Nam chọn xanh sapphire hoặc đỏ ruby. Thiệp chỉ xuất hiện vào đúng ngày sinh nhật.</p><form class="fields" method="post" action="{{ route('members.store') }}">@csrf<x-member-fields /><button>Thêm thành viên</button></form></section>
+<section class="panel"><h2>Danh sách thành viên · {{ $members->count() }}</h2>@forelse($members as $member)<details><summary>{{ $member->name }} · {{ sprintf('%02d/%02d',$member->day,$member->month) }} · {{ $member->unit }} {{ $member->active?'':'(đã ẩn)' }}</summary><form class="fields" method="post" action="{{ route('members.update',$member) }}">@csrf @method('PUT')<x-member-fields :member="$member" /><button>Lưu thay đổi</button></form></details>@empty<p>Chưa có thành viên. Thêm người đầu tiên bằng biểu mẫu phía trên.</p>@endforelse</section>
+<section class="panel"><h2>Nhập danh sách CSV UTF-8</h2><p>Cột: Họ tên, Đơn vị, Ngày, Tháng. Dòng đầu là tiêu đề, phân cách bằng dấu phẩy.</p><a href="{{ asset('mau.csv') }}" download>Tải mẫu CSV</a><form method="post" enctype="multipart/form-data" action="{{ route('members.import') }}">@csrf<input type="file" name="csv" accept=".csv" required><button>Nhập danh sách</button></form></section>
+<section class="panel" id="moderation"><h2>Duyệt lời chúc</h2>@forelse($messages as $wish)<article class="wish"><b>{{ $wish->sender }}</b> · {{ $wish->birthdayEvent?->name }}<small>{{ $wish->time }} · {{ ['pending'=>'Chờ duyệt','approved'=>'Đã duyệt','hidden'=>'Đã ẩn'][$wish->status]??$wish->status }}</small><p class="wish-text">{{ $wish->message }}</p><form class="inline" method="post" action="{{ route('wishes.moderate',$wish) }}">@csrf @method('PATCH')<button name="status" value="approved">Duyệt</button><button name="status" value="hidden" class="secondary">Ẩn</button></form></article>@empty<p>Chưa có lời chúc.</p>@endforelse</section>
+@endif
+@endsection

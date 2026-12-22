@@ -1,0 +1,200 @@
+{
+    "members": [
+        {
+            "id": "demo-anh",
+            "name": "Phạm Mai Anh",
+            "unit": "Phòng Công tác sinh viên · Dữ liệu mẫu",
+            "day": 1,
+            "month": 12,
+            "active": 1,
+            "gender": "female",
+            "card_color": "blue"
+        },
+        {
+            "id": "demo-huy",
+            "name": "Lê Gia Huy",
+            "unit": "Trung tâm Công nghệ thông tin · Dữ liệu mẫu",
+            "day": 26,
+            "month": 11,
+            "active": 1,
+            "gender": "male",
+            "card_color": "red"
+        },
+        {
+            "id": "demo-khang",
+            "name": "Võ Bảo Khang",
+            "unit": "Phòng Khảo thí · Dữ liệu mẫu",
+            "day": 8,
+            "month": 12,
+            "active": 1,
+            "gender": "male",
+            "card_color": "blue"
+        },
+        {
+            "id": "demo-lan",
+            "name": "Nguyễn Ngọc Lan",
+            "unit": "Phòng Hành chính · Dữ liệu mẫu",
+            "day": 26,
+            "month": 11,
+            "active": 1,
+            "gender": "female",
+            "card_color": "blue"
+        },
+        {
+            "id": "demo-minh",
+            "name": "Trần Quang Minh",
+            "unit": "Phòng Đào tạo · Dữ liệu mẫu",
+            "day": 26,
+            "month": 11,
+            "active": 1,
+            "gender": "male",
+            "card_color": "blue"
+        },
+        {
+            "id": "demo-thao",
+            "name": "Đặng Phương Thảo",
+            "unit": "Thư viện · Dữ liệu mẫu",
+            "day": 16,
+            "month": 12,
+            "active": 1,
+            "gender": "female",
+            "card_color": "blue"
+        }
+    ],
+    "events": [
+        {
+            "id": "demo-huy-2026",
+            "member": "demo-huy",
+            "name": "Lê Gia Huy",
+            "unit": "Trung tâm Công nghệ thông tin · Dữ liệu mẫu",
+            "date": "2026-11-26",
+            "greeting": "Chúc tuổi mới rực rỡ, bình an và ngập tràn những điều đẹp đẽ. Mong mọi ước mơ của bạn đều tìm được ngày nở hoa."
+        },
+        {
+            "id": "demo-lan-2026",
+            "member": "demo-lan",
+            "name": "Nguyễn Ngọc Lan",
+            "unit": "Phòng Hành chính · Dữ liệu mẫu",
+            "date": "2026-11-26",
+            "greeting": "Chúc tuổi mới rực rỡ, bình an và ngập tràn những điều đẹp đẽ. Mong mọi ước mơ của bạn đều tìm được ngày nở hoa."
+        },
+        {
+            "id": "demo-minh-2026",
+            "member": "demo-minh",
+            "name": "Trần Quang Minh",
+            "unit": "Phòng Đào tạo · Dữ liệu mẫu",
+            "date": "2026-11-26",
+            "greeting": "Chúc tuổi mới rực rỡ, bình an và ngập tràn những điều đẹp đẽ. Mong mọi ước mơ của bạn đều tìm được ngày nở hoa."
+        }
+    ],
+    "messages": [
+        {
+            "sequence": 11,
+            "id": "nm9UkAUAYv1gcpSUoeeC",
+            "event": "demo-huy-2026",
+            "sender": "daDad",
+            "message": "Chúc tuổi mới rực rỡ, nhiều sức khỏe và vững bước trên hành trình chinh phục những ước mơ! 🌟",
+            "status": "pending",
+            "time": "2026-11-26 16:48:59"
+        },
+        {
+            "sequence": 12,
+            "id": "UeGMMq49cuemFGT0cMpx",
+            "event": "demo-minh-2026",
+            "sender": "da",
+            "message": "Chúc mừng sinh nhật! Chúc bạn một tuổi mới ngập tràn niềm vui, tiếng cười và những bất ngờ dễ thương! 🎉",
+            "status": "approved",
+            "time": "2026-11-26 16:51:16"
+        },
+        {
+            "sequence": 13,
+            "id": "32yUsmprAWxVcwfZuba2",
+            "event": "demo-minh-2026",
+            "sender": "Duy",
+            "message": "chúc mn sinh nhật vui vẻ",
+            "status": "approved",
+            "time": "2026-11-26 16:52:50"
+        },
+        {
+            "sequence": 16,
+            "id": "1FRyIj1hYuvLeE764CCH",
+            "event": "demo-lan-2026",
+            "sender": "Duy Đặng Việt",
+            "message": "âsfA",
+            "status": "approved",
+            "time": "2026-11-26 17:02:16"
+        },
+        {
+            "sequence": 17,
+            "id": "kPYVqwZPa5xAcTy0PtcO",
+            "event": "demo-lan-2026",
+            "sender": "Duy Đặng Việt",
+            "message": "Chúc tuổi mới rực rỡ, nhiều sức khỏe và vững bước trên hành trình chinh phục những ước mơ! 🌟",
+            "status": "approved",
+            "time": "2026-11-26 17:03:36"
+        },
+        {
+            "sequence": 18,
+            "id": "Ymt3lp3qlVhOXGUE4hso",
+            "event": "demo-huy-2026",
+            "sender": "daD",
+            "message": "ADadad",
+            "status": "approved",
+            "time": "2026-11-26 17:08:34"
+        },
+        {
+            "sequence": 19,
+            "id": "WEwUPx3WtB3uXA05Yv8P",
+            "event": "demo-huy-2026",
+            "sender": "daD",
+            "message": "adADADADA",
+            "status": "approved",
+            "time": "2026-11-26 17:08:39"
+        },
+        {
+            "sequence": 20,
+            "id": "sw1uYpt4y5M40dxPaREh",
+            "event": "demo-huy-2026",
+            "sender": "daD",
+            "message": "đâĐÂd",
+            "status": "approved",
+            "time": "2026-11-26 17:08:42"
+        },
+        {
+            "sequence": 21,
+            "id": "MQXrVolIPeuq9IDuFFKJ",
+            "event": "demo-huy-2026",
+            "sender": "daD",
+            "message": "ADdADAd",
+            "status": "approved",
+            "time": "2026-11-26 17:08:45"
+        },
+        {
+            "sequence": 22,
+            "id": "JDaS3nQBU95tEui2NUoP",
+            "event": "demo-huy-2026",
+            "sender": "daD",
+            "message": "daDafgsgsdg",
+            "status": "approved",
+            "time": "2026-11-26 17:08:47"
+        },
+        {
+            "sequence": 23,
+            "id": "UYwwj4V7760VF7Lv9atL",
+            "event": "demo-huy-2026",
+            "sender": "daD",
+            "message": "gdsgsgdgsdg",
+            "status": "approved",
+            "time": "2026-11-26 17:08:50"
+        },
+        {
+            "sequence": 24,
+            "id": "v8XnJBXvfRlmpnKC49hW",
+            "event": "demo-huy-2026",
+            "sender": "daD",
+            "message": "dgdsgsdgsdx",
+            "status": "approved",
+            "time": "2026-11-26 17:09:37"
+        }
+    ]
+}

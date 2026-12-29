@@ -4,7 +4,7 @@
   dialog.innerHTML='<div class="party-dialog-top"><span>✦ MỘT CHÚT NIỀM VUI ✦</span><button type="button" data-party-close aria-label="Đóng trò chơi">✕</button></div><h2 id="party-dialog-title"></h2><div class="party-dialog-body"></div><p class="party-game-status" role="status" aria-live="polite"></p><div class="party-dialog-bottom"><button type="button" data-party-replay>Chơi lại ↻</button><button type="button" data-party-close>Giữ lại niềm vui ♥</button></div>';
   document.body.append(dialog);
   const body=dialog.querySelector('.party-dialog-body'),title=dialog.querySelector('h2'),status=dialog.querySelector('.party-game-status'),replay=dialog.querySelector('[data-party-replay]');
-  let current='',timer=null,previousFocus=null,openedCards=new Set(),round=0;
+  let current='',timer=null,previousFocus=null,round=0;
   function fireworks(){document.dispatchEvent(new Event('party:fireworks'));}
   function save(text){try{localStorage.setItem('birthday-party-memory',JSON.stringify({date:new Date().toLocaleDateString('vi-VN'),text}));}catch{}const node=document.querySelector('[data-party-saved]');if(node)node.textContent='Kỷ niệm vừa lưu trên máy này: '+text;}
   try{const saved=JSON.parse(localStorage.getItem('birthday-party-memory'));if(saved)document.querySelector('[data-party-saved]').textContent='Kỷ niệm '+saved.date+': '+saved.text;}catch{}
@@ -24,10 +24,6 @@
     const cake=document.createElement('div');cake.className='wish-cake';const candles=document.createElement('div');candles.className='wish-candles';cake.append(candles);const base=document.createElement('div');base.className='wish-cake-base';base.textContent='Happy Birthday';cake.append(base);body.append(cake);let count=0;
     for(let i=0;i<3;i++){const b=document.createElement('button');b.type='button';b.innerHTML='<span>🔥</span><i></i>';b.setAttribute('aria-label','Tắt ngọn nến '+(i+1));candles.append(b);b.addEventListener('click',()=>{b.disabled=true;b.classList.add('is-out');b.setAttribute('aria-label','Ngọn nến đã tắt');count++;status.textContent='Đã tắt '+count+'/3 ngọn nến';if(count===3){status.textContent='✨ Điều ước đã được gửi tới những vì sao. Mong tuổi mới của bạn luôn có sức khỏe, yêu thương và những cuộc gặp thật đẹp!';save('Đã gửi một điều ước sinh nhật tới những vì sao');fireworks();}});}
   }
-  function surprise(card){
-    clean();current='surprise';body.replaceChildren();status.textContent='';replay.hidden=true;previousFocus=document.activeElement;
-    title.textContent='Hôm nay, bạn là nhân vật chính!';const icon=document.createElement('div');icon.className='surprise-icon';icon.textContent='🎉';const name=document.createElement('h3');name.textContent=card.querySelector('.back-title h2')?.textContent||'Chúc mừng sinh nhật';const p=document.createElement('p');p.textContent='Một tuổi mới, ngàn điều tốt đẹp. Đồng nghiệp đã gửi những lời yêu thương dành riêng cho bạn.';const action=document.createElement('button');action.type='button';action.className='surprise-continue';action.textContent='💌 Đọc những lời chúc của tôi';action.addEventListener('click',()=>dialog.close());body.append(icon,name,p,action);dialog.showModal();fireworks();
-  }
   document.querySelectorAll('[data-party-game]').forEach(b=>b.addEventListener('click',()=>open(b.dataset.partyGame)));
   document.querySelectorAll('[data-open-gift]').forEach(b=>{const fresh=b.cloneNode(true);b.replaceWith(fresh);fresh.addEventListener('click',()=>open('gifts'));});
   document.querySelector('.gift-box')?.addEventListener('click',()=>open('gifts'));
@@ -36,6 +32,5 @@
   dialog.querySelectorAll('[data-party-close]').forEach(b=>b.addEventListener('click',()=>dialog.close()));
   dialog.addEventListener('click',e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close();}});
   dialog.addEventListener('close',()=>{clean();previousFocus?.focus({preventScroll:true});});replay.addEventListener('click',()=>render(current));
-  document.addEventListener('card:opened',()=>{const card=document.querySelector('.is-flipped');if(!card||openedCards.has(card.dataset.event))return;openedCards.add(card.dataset.event);const thisRound=round;timer=setTimeout(()=>{if(round===thisRound&&!dialog.open&&card.classList.contains('is-flipped'))surprise(card);},850);});
   document.addEventListener('party:notice',e=>{const node=document.querySelector('[data-party-saved]');if(node)node.textContent=e.detail;});
 })();

@@ -1,9 +1,10 @@
 $ErrorActionPreference = 'Stop'
 Set-Location -LiteralPath $PSScriptRoot
+. (Join-Path $PSScriptRoot 'lan-network.ps1')
 
-function Test-WebPort([int]$Port) {
+function Test-WebPort([int]$Port, [string]$Address = '127.0.0.1') {
     $client = New-Object System.Net.Sockets.TcpClient
-    try { $client.Connect('127.0.0.1', $Port); return $true }
+    try { $client.Connect($Address, $Port); return $true }
     catch { return $false }
     finally { $client.Dispose() }
 }
@@ -37,6 +38,18 @@ if (!(Test-WebPort 8000)) {
         -RedirectStandardError (Join-Path $logDirectory 'laravel-error.log')
 }
 
+$lanAdapters = @(Get-BirthdayLanAdapter)
+foreach ($lan in $lanAdapters) {
+    if (!(Test-WebPort -Port 8000 -Address $lan.Address)) {
+        $lanAddress = $lan.Address
+        $lanLogName = $lanAddress.Replace('.', '-')
+        Start-Process -FilePath $phpPath -ArgumentList "artisan serve --host=$lanAddress --port=8000 --tries=1" `
+            -WorkingDirectory $PSScriptRoot -WindowStyle Hidden `
+            -RedirectStandardOutput (Join-Path $PSScriptRoot "data/laravel-lan-$lanLogName-output.log") `
+            -RedirectStandardError (Join-Path $PSScriptRoot "data/laravel-lan-$lanLogName-error.log")
+    }
+}
+
 $ready = $false
 for ($attempt = 0; $attempt -lt 15; $attempt++) {
     try {
@@ -51,3 +64,7 @@ for ($attempt = 0; $attempt -lt 15; $attempt++) {
 if (!$ready) { throw 'Web chua chay duoc. Kiem tra data/laravel-error.log va storage/logs/laravel.log.' }
 Start-Process 'http://localhost:8000/'
 Write-Host 'Da mo Laravel: http://localhost:8000/' -ForegroundColor Green
+foreach ($lan in $lanAdapters) {
+    Write-Host "Cung Wi-Fi/LAN: http://$($lan.Address):8000/" -ForegroundColor Cyan
+}
+if ($lanAdapters.Count) { Write-Host 'Neu may khac chua vao duoc, chay MO-CONG-LAN.bat mot lan va chap nhan quyen Administrator.' }

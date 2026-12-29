@@ -1,0 +1,20 @@
+/* Keep the turn on a single compositor layer; size and scroll settle first. */
+.flip-card .flip-card-inner{transition:transform 420ms cubic-bezier(.22,.7,.22,1);transform-style:preserve-3d}
+.flip-card.is-turning .flip-card-inner,.flip-card.is-selected .flip-card-inner,.flip-detail .flip-card-inner{will-change:transform}
+.flip-card .card-front{animation:none!important}
+.flip-card .greeting-card{backface-visibility:hidden;-webkit-backface-visibility:hidden;transition:none!important}
+.flip-card.is-flipped .card-front *,.flip-card.is-turning .card-front *{animation-play-state:paused!important}
+.flip-card .greeting-card:after{animation:none!important}
+.flip-card.is-turning .card-back{box-shadow:0 8px 24px #31547312!important}
+.flip-card .card-back .card-grain{display:none}
+.reference-page .greeting-grid.is-focused>.flip-card,.reference-page .greeting-grid.is-focused .flip-card-inner{height:clamp(580px,76svh,700px);min-height:580px}
+.reference-page .greeting-grid.is-focused .card-front{max-width:none;margin:0}
+.reference-page .greeting-grid.is-focused .card-front .card-art{height:150px!important;width:160px!important}
+.reference-page .greeting-grid.is-focused .envelope-open{max-width:360px}
+.reference-page .greeting-grid.is-focused .card-front .envelope-heading{height:72px;padding-top:12px}
+.reference-page.single-card-mode #celebration{visibility:hidden}
+.card-reading #celebrate-button{display:none}
+.single-card-mode .wheel-lights i:before,.single-card-mode .wheel-spark{animation-play-state:paused!important}
+.single-card-mode .selected-card-tools{scroll-margin-top:16px}
+@media(max-width:620px){.reference-page .greeting-grid.is-focused>.flip-card,.reference-page .greeting-grid.is-focused .flip-card-inner{height:clamp(580px,78svh,680px);min-height:580px}.reference-page .greeting-grid.is-focused .card-back{padding:18px!important}.reference-page .greeting-grid.is-focused .back-title h2{font-size:23px}.reference-page .greeting-grid.is-focused .card-front .card-art{height:130px!important;width:145px!important}}
+@media(prefers-reduced-motion:reduce){.flip-card .flip-card-inner{transition:none!important}.flip-card.is-turning .flip-card-inner{will-change:auto}}

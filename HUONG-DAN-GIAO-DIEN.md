@@ -41,3 +41,11 @@ Menu bên trái chia theo công việc: **Tổng quan**, **Thành viên**, **L�
 - Quà tặng: tìm người nhận/tên quà, xem thời gian quay và trạng thái email kết quả. Khi quay xong, website gửi một email chứa tên món quà đến đúng địa chỉ đã nhận mã. Lỗi email không hủy kết quả, không cấp thêm lượt. Admin dùng **Gửi lại email** cho kết quả chưa gửi thành công; cần chờ ít nhất 60 giây giữa các lần thử. Email đã được đánh dấu gửi thành công sẽ không gửi lại khi tải trang hoặc nhập lại mã.
 
 Giao diện dùng phông cục bộ có ký tự tiếng Việt và giữ lựa chọn phông chữ của website. Admin dùng Be Vietnam Pro thống nhất; không cần tải phông từ Google Fonts.
+
+## Truy cập từ máy khác trong cùng Wi-Fi/LAN
+
+- Bật MySQL trong Laragon và chạy `CHAY-WEB.bat`. Script tự tìm IP Wi-Fi/Ethernet đang kết nối và mở thêm website ở cổng 8000 trên IP đó, đồng thời giữ localhost.
+- Chạy `MO-CONG-LAN.bat` một lần và chấp nhận quyền Administrator để cho phép cổng 8000 qua Windows Firewall. Chỉ các địa chỉ trong mạng nội bộ được cho phép. Chạy lại tệp này khi đổi mạng/IP.
+- Người dùng cùng mạng mở `http://IP-CUA-MAY-CHU:8000/`. IP hiện được in trong cửa sổ khởi động. Trang quản trị ở cùng địa chỉ với đuôi `/admin`.
+- Giữ máy chủ bật và website đang chạy. Điện thoại cần kết nối cùng Wi-Fi. Wi-Fi khách hoặc mạng có chặn kết nối giữa các thiết bị cần được quản trị mạng cho phép.
+- Không cần mở cổng MySQL hoặc cấu hình chuyển tiếp cổng trên router. Chế độ này dành cho sử dụng trong mạng nội bộ.

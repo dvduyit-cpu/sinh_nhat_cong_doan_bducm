@@ -8,7 +8,7 @@
     const flip=feed.closest('.flip-card');
     let busy=false;
     async function refresh() {
-      if(document.hidden||busy||(flip&&!flip.classList.contains('is-flipped'))) return;
+      if(document.hidden||busy||(flip&&(!flip.classList.contains('is-flipped')||flip.classList.contains('is-turning')))) return;
       busy=true;
       try {
         const response=await fetch(feed.dataset.feedUrl,{headers:{Accept:'application/json'},cache:'no-store'});

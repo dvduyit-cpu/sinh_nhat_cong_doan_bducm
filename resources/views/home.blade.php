@@ -2,7 +2,7 @@
 @section('title',$site['site_name'].' | Sinh nhật')
 @section('celebrating',$events->isNotEmpty()?'1':'0')
 @push('styles')<link rel="stylesheet" href="{{ asset('reference.css') }}?v=2"><link rel="stylesheet" href="{{ asset('party-games.css') }}?v=2">@endpush
-@push('scripts')<script src="{{ asset('reference.js') }}?v=3" defer></script><script src="{{ asset('party-games.js') }}?v=3" defer></script>@endpush
+@push('scripts')<script src="{{ asset('reference.js') }}?v=3" defer></script><script src="{{ asset('party-games.js') }}?v=4" defer></script>@endpush
 @section('content')
 @php($wishes=$events->flatMap->wishes->sortByDesc('sequence'))
 @php($quickWishes=[$site['quick_1'],$site['quick_2'],$site['quick_3']])

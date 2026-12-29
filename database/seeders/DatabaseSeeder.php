@@ -14,7 +14,7 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // Members and the administrator password are configured in /admin.
-        // Do not insert sample people or replace existing data automatically.
+        // Only initialize missing settings. People and demo data are explicit opt-ins.
+        $this->call(HostingSeeder::class);
     }
 }

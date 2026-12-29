@@ -7,6 +7,10 @@
 /data/preview*.png
 /data/server-*.log
 /.env
+/database/seed-data/hosting-members.json
+/database/seed-data/hosting-design.json
+/deploy/hosting-seed/
+/deploy/hosting-seed.zip
 /vendor/
 /data/composer-cache/
 /data/legacy-php/

@@ -32,6 +32,15 @@ class BirthdayGiftTest extends TestCase
         $this->assertTrue($sent->hasTo($event->person->email));
         return $sent->code;
     }
+    public function test_card_requires_valid_email_code_and_does_not_draw_a_prize(): void {
+        $event=$this->birthday();
+        $this->postJson(route('card.unlock',$event),['code'=>'000000'])->assertUnprocessable();
+        $code=$this->code($event);
+        $this->postJson(route('card.unlock',$event),['code'=>$code])->assertOk()->assertJsonPath('url',route('events.show',$event))->assertSessionHas('unlocked_cards.'.$event->id,true);
+        $this->assertNull(DB::table('gift_draws')->value('prize'));
+        $this->flushSession();$this->travel(10)->minutes();
+        $this->postJson(route('card.unlock',$event),['code'=>$code])->assertUnprocessable();
+    }
     public function test_code_is_only_emailed_to_registered_member_and_one_prize_is_permanent(): void {
         $event=$this->birthday();$code=$this->code($event);
         $this->assertNotSame($code,DB::table('gift_draws')->value('code_hash'));
@@ -45,8 +54,52 @@ class BirthdayGiftTest extends TestCase
         Mail::assertSent(BirthdayGiftReceipt::class,1);
         $this->postJson(route('gift.code',$event))->assertUnprocessable();
         $this->assertDatabaseCount('gift_draws',1);
-        $this->get('/')->assertOk()->assertSee('gift-draw-form')->assertDontSee('person@example.test');
+        $this->get('/')->assertOk()->assertDontSee('gift-draw-form')->assertDontSee('person@example.test');
         $this->withSession(['admin'=>true])->get('/admin')->assertOk()->assertSee($prize);
+    }
+    public function test_personal_page_and_present_are_scoped_to_unlocked_recipient(): void {
+        $first=$this->birthday();$second=$this->birthday('second','second@example.test');
+        $first->wishes()->create(['id'=>'first-wish','sender'=>'A friend','message'=>'A special wish only for the first person','status'=>'approved','time'=>now()]);
+        $second->wishes()->create(['id'=>'second-wish','sender'=>'Another friend','message'=>'A private wish for the second person','status'=>'approved','time'=>now()]);
+        $this->get(route('events.show',$first))->assertOk()->assertSee('data-personal-unlock',false)->assertDontSee('A special wish only for the first person')->assertDontSee('personal-gift-form');
+        $code=$this->code($first);
+        $this->postJson(route('card.unlock',$first),['code'=>$code])->assertOk();
+        $this->get(route('events.show',$first))->assertOk()->assertSee('A special wish only for the first person')->assertSee('personal-gift-form')->assertDontSee('data-gift-wheel')->assertDontSee('A private wish for the second person');
+        $this->get(route('events.show',$second))->assertOk()->assertSee('data-personal-unlock',false)->assertDontSee('personal-gift-form');
+        $this->getJson(route('events.memories',$second))->assertForbidden();
+        $this->postJson(route('gift.draw',$second))->assertUnprocessable();
+        $this->travel(11)->minutes();
+        $prize=$this->postJson(route('gift.draw',$first))->assertOk()->assertJsonPath('already_drawn',false)->json('prize');
+        $this->postJson(route('gift.draw',$first))->assertOk()->assertJsonPath('already_drawn',true)->assertJsonPath('prize',$prize);
+        $this->get(route('events.show',$first))->assertOk()->assertSee($prize)->assertSee('data-completed="1"',false);
+        $first->person->update(['email'=>'changed@example.test']);
+        $this->get(route('events.show',$first))->assertOk()->assertSee('data-personal-unlock',false)->assertDontSee($prize);
+        $this->postJson(route('gift.draw',$first))->assertUnprocessable();
+    }
+    public function test_keepsakes_remain_read_only_and_available_by_year_after_birthday(): void {
+        $event=$this->birthday();
+        $past=BirthdayEvent::create(array_replace($event->getAttributes(),['id'=>'person-past','date'=>today()->subYear()->toDateString()]));
+        $past->wishes()->create(['id'=>'past-wish','sender'=>'Old Friend','message'=>'A treasured wish from last year','status'=>'approved','time'=>today()->subYear()->setTime(9,30)]);
+        $past->wishes()->create(['id'=>'hidden-wish','sender'=>'Hidden Friend','message'=>'This is still hidden','status'=>'hidden','time'=>today()->subYear()]);
+        $code=$this->code($event);
+        $this->postJson(route('card.unlock',$event),['code'=>$code])->assertOk();
+        $this->get(route('events.show',$event))->assertOk()->assertSee(route('events.show',$past),false)->assertDontSee('name="sender"',false)->assertDontSee('name="message"',false)->assertDontSee('music-toggle');
+        $this->get(route('events.show',$past))->assertOk()->assertSee('Old Friend')->assertSee('A treasured wish from last year')->assertSee(today()->subYear()->format('d/m/Y'))->assertDontSee('This is still hidden')->assertDontSee('name="sender"',false);
+        $this->getJson(route('events.memories',$past))->assertOk()->assertJsonPath('count',1);
+        $this->postJson(route('gift.draw',$past))->assertForbidden();
+        $this->travel(1)->days();
+        $this->get(route('events.show',$event))->assertOk()->assertDontSee('data-personal-unlock',false);
+        $this->assertDatabaseHas('messages',['id'=>'past-wish']);
+        $this->flushSession();
+        $this->getJson(route('events.memories',$past))->assertForbidden();
+        $this->get(route('events.show',$past))->assertOk()->assertSee('data-personal-unlock',false)->assertDontSee('A treasured wish from last year');
+        DB::table('gift_draws')->insert(['event'=>$past->id,'email'=>'person@example.test','code_hash'=>'expired','expires_at'=>now()->subDay(),'sent_at'=>now()->subDay(),'send_count'=>5,'attempts'=>5]);
+        $this->postJson(route('card.code',$past))->assertOk();
+        $code=Mail::sent(BirthdayGiftCode::class)->last()->code;
+        $this->postJson(route('card.unlock',$past),['code'=>$code])->assertOk();
+        $this->get(route('events.show',$past))->assertOk()->assertSee('A treasured wish from last year');
+        $event->person->update(['email'=>'new-owner@example.test']);
+        $this->getJson(route('events.memories',$past))->assertForbidden();
     }
     public function test_wrong_codes_and_expired_codes_cannot_draw(): void {
         $event=$this->birthday();$code=$this->code($event);

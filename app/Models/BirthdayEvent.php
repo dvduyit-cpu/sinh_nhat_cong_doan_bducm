@@ -14,4 +14,14 @@ class BirthdayEvent extends Model {
     public function visibleToday(): bool {
         return $this->person?->active && !$this->person->trashed() && $this->date===today()->toDateString() && $this->person->birthday((int)today()->year)===today()->toDateString();
     }
+    public function availableForKeepsake(): bool {
+        return $this->person?->active && !$this->person->trashed()
+            && ($this->date<today()->toDateString() || $this->visibleToday());
+    }
+    public function keepsakeUnlocked(\Illuminate\Http\Request $request): bool {
+        $email=$this->person?->email;
+        return $email && ($request->session()->get('keepsake_members.'.$this->member)===$email
+            || ($request->session()->get('unlocked_cards.'.$this->id)
+                && $request->session()->get('card_emails.'.$this->id)===$email));
+    }
 }

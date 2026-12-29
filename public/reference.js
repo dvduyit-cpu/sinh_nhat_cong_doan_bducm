@@ -41,7 +41,7 @@
   });
   const recipient=form?.querySelector('select[name="event"]');
   const recipientName=()=>recipient?.selectedOptions[0]?.textContent||'Bạn thân mến';
-  const updateName=()=>{document.querySelector('[data-keepsake-name]').textContent='Dành tặng '+recipientName();};
+  const updateName=()=>{const name=document.querySelector('[data-keepsake-name]');if(name)name.textContent='Dành tặng '+recipientName();};
   recipient?.addEventListener('change',updateName);updateName();
   document.querySelector('[data-download-wishes]')?.addEventListener('click',async()=>{
     await document.fonts.ready;

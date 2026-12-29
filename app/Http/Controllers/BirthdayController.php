@@ -21,9 +21,20 @@ class BirthdayController extends Controller {
     public function templates() { return view('templates'); }
     public function show(Request $request, BirthdayEvent $event) {
         $event->load('person');
-        abort_unless($request->session()->get('admin')||$event->visibleToday(),404);
-        $wishes=$event->wishes()->where('status','approved')->get();
-        return view('event',compact('event','wishes'));
+        abort_unless($request->session()->get('admin')||$event->availableForKeepsake(),404);
+        $unlocked=$event->keepsakeUnlocked($request);
+        $wishes=$unlocked?$event->wishes()->where('status','approved')->orderByDesc('time')->get():collect();
+        $gift=$unlocked?DB::table('gift_draws')->where('event',$event->id)->value('prize'):null;
+        $keepsakes=$unlocked?BirthdayEvent::where('member',$event->member)->where('date','<=',today()->toDateString())
+            ->withCount(['wishes'=>fn($q)=>$q->where('status','approved')])->orderByDesc('date')->get():collect();
+        return view('event',compact('event','wishes','unlocked','gift','keepsakes'));
+    }
+    public function memories(Request $request, BirthdayEvent $event) {
+        $event->load('person');
+        abort_unless($event->availableForKeepsake(),404);
+        abort_unless($event->keepsakeUnlocked($request),403);
+        $wishes=$event->wishes()->where('status','approved')->orderByDesc('time')->get();
+        return response()->json(['html'=>view('partials.keepsake-wishes',compact('wishes'))->render(),'count'=>$wishes->count()])->header('Cache-Control','no-store');
     }
     public function wish(Request $request, BirthdayEvent $event) {
         $data=$request->validate(['sender'=>'required|string|max:100','message'=>'required|string|max:1000'],[

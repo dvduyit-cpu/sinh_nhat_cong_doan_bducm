@@ -1,0 +1,3 @@
+<div class="card-grain" aria-hidden="true"></div><div class="back-toolbar"><button type="button" class="flip-close" data-close-card>Đóng thiệp</button><span class="back-heart" aria-hidden="true">♡</span></div>
+<div class="back-title"><p class="card-overline">MỌI YÊU THƯƠNG ĐỀU Ở ĐÂY</p><h2>{{ $event->name }}</h2><p><span class="card-wish-count">{{ $personalWishes->count() }}</span> lời chúc, thật nhiều niềm vui</p></div>
+<div class="personal-feed" data-feed-url="{{ route('wishes.public',['event'=>$event->id,'layout'=>'card']) }}">@include('partials.card-wishes',['wishes'=>$personalWishes])</div><span class="feed-status" role="status"></span>

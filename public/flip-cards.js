@@ -14,7 +14,7 @@
     for(const sibling of grid.children)sibling.hidden=sibling!==card;
     grid.classList.add('is-focused');card.classList.add('is-selected');document.body.classList.add('single-card-mode');
     if(tools){tools.hidden=false;tools.querySelector('[data-selected-name]').textContent=card.querySelector('.back-title h2').textContent;}
-    if(push)history.pushState({birthdayCard:card.dataset.event},'',open.href);
+    if(push)history.pushState({birthdayCard:card.dataset.event},'', '#card-'+card.dataset.event);
     focusMode(true);
     // Complete the layout once, before starting the compositor-only turn.
     const section=grid.closest('section');
@@ -70,6 +70,7 @@
       // Two frames commit the expanded size before rotating, without the old 650 ms wait.
       frame=requestAnimationFrame(()=>{nextFrame=requestAnimationFrame(()=>flip(true));});
     }
+    card.addEventListener('card:unlock',()=>{reveal();});
     open.addEventListener('click',event=>{if(event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;event.preventDefault();reveal();});
     close.addEventListener('click',()=>flip(false));
     card.addEventListener('card:reset',()=>flip(false,true));

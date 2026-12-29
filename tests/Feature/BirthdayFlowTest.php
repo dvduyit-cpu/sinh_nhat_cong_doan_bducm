@@ -35,13 +35,13 @@ class BirthdayFlowTest extends TestCase {
         $this->post(route('wishes.home'),['event'=>$event->id,'sender'=>'Friend','message'=>'<script>alert(1)</script>'])->assertRedirect(route('events.show',$event).'?open=1');
         $wish=Wish::first(); $this->assertSame('approved',$wish->status);
         $this->get('/')->assertOk()->assertSee('wish-lounge')->assertSee('&lt;script&gt;alert(1)&lt;/script&gt;',false)->assertDontSee('<script>alert(1)</script>',false)->assertDontSee('home-hero');
-        $this->get(route('events.show',$event))->assertSee('&lt;script&gt;alert(1)&lt;/script&gt;',false);
+        $this->get(route('events.show',$event))->assertOk()->assertSee('data-personal-unlock',false)->assertDontSee('<script>alert(1)</script>',false);
         $this->getJson(route('wishes.public'))->assertOk()->assertJsonPath('count',1);
         $this->withSession(['admin'=>true])->patch(route('wishes.moderate',$wish),['status'=>'hidden'])->assertRedirect();
         $this->withSession(['admin'=>false])->getJson(route('wishes.public'))->assertJsonPath('count',0);
         $this->get('/')->assertDontSee('alert(1)');
         $this->travel(1)->days();
-        $this->get(route('events.show',$event))->assertNotFound();
+        $this->get(route('events.show',$event))->assertOk()->assertSee('data-personal-unlock',false);
         $this->post(route('wishes.home'),['event'=>$event->id,'sender'=>'Friend','message'=>'Late wish'])->assertForbidden();
         $this->getJson(route('wishes.public'))->assertJsonPath('count',0);
         $this->assertDatabaseCount('messages',1);
@@ -68,8 +68,7 @@ class BirthdayFlowTest extends TestCase {
         $this->assertStringContainsString('Only for first person',$firstFeed);
         $this->assertStringNotContainsString('Only for second person',$firstFeed);
         $this->get('/')->assertOk()->assertSee('data-open-card',false)->assertSee('card-back-'.$first->id)->assertSee('birthday-toon');
-        $detail=$this->get(route('events.show',$first))->assertOk()->assertDontSee('Only for second person')->assertDontSee('detail-wishes')->assertDontSee('id="wish-form"',false);
-        $this->assertSame(1,substr_count($detail->getContent(),'data-open-card'));
+        $this->get(route('events.show',$first))->assertOk()->assertSee('data-personal-unlock',false)->assertDontSee('Only for second person');
         $this->travel(1)->days();
         $this->getJson(route('wishes.public',['event'=>$first->id,'layout'=>'card']))->assertJsonPath('count',0);
     }

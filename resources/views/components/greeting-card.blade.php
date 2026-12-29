@@ -14,9 +14,10 @@
 </article>
 @unless($preview)
 <article class="greeting-card card-back theme-{{ $theme }}" id="card-back-{{ $event->id }}" aria-label="Lời chúc dành cho {{ $event->name }}" aria-hidden="true" inert data-feed-scope>
-<div class="card-grain" aria-hidden="true"></div><div class="back-toolbar"><button type="button" class="flip-close" data-close-card>Đóng thiệp</button><span class="back-heart" aria-hidden="true">♡</span></div>
-<div class="back-title"><p class="card-overline">MỌI YÊU THƯƠNG ĐỀU Ở ĐÂY</p><h2>{{ $event->name }}</h2><p><span class="card-wish-count">{{ $personalWishes->count() }}</span> lời chúc, thật nhiều niềm vui</p></div>
-<div class="personal-feed" data-feed-url="{{ route('wishes.public',['event'=>$event->id,'layout'=>'card']) }}">@include('partials.card-wishes',['wishes'=>$personalWishes])</div><span class="feed-status" role="status"></span>
-@if($event->visibleToday())<form method="post" action="{{ route('wishes.store',$event) }}" class="personal-wish-form public-wish-form">@csrf<label class="screen-reader-only" for="sender-{{ $event->id }}">Tên của bạn</label><input id="sender-{{ $event->id }}" name="sender" maxlength="100" required placeholder="Tên của bạn" autocomplete="name"><label class="screen-reader-only" for="message-{{ $event->id }}">Lời chúc dành cho {{ $event->name }}</label><textarea id="message-{{ $event->id }}" name="message" maxlength="1000" required rows="2" placeholder="Gửi {{ $event->name }} một điều thật đẹp…"></textarea><button type="submit">Gửi lời chúc ♡</button></form>@endif
+@if(session('unlocked_cards.'.$event->id))
+@include('partials.open-card')
+@else
+<button type="button" data-close-card>Đóng thiệp</button><p>Nhập mã email để mở thiệp.</p>
+@endif
 </article></div></section>
 @endunless

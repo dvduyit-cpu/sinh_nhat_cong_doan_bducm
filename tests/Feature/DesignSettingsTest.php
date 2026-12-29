@@ -27,7 +27,7 @@ class DesignSettingsTest extends TestCase
         $saved=SiteSettings::get();
         $this->assertSame('My birthday community',$saved['site_name']);
         $this->assertFalse($saved['show_sidebar']);
-        $this->withSession(['admin'=>false])->get('/')->assertOk()->assertSee('My birthday community')->assertSee('--site-primary:#125678',false)->assertSee('&lt;script&gt;unsafe()&lt;/script&gt;',false)->assertDontSee('<script>unsafe()</script>',false)->assertDontSee('class="birthday-sidebar"',false)->assertDontSee('party-playground');
+        $this->withSession(['admin'=>false])->get('/')->assertOk()->assertSee('My birthday community')->assertSee('--site-primary: #125678',false)->assertSee('&lt;script&gt;unsafe()&lt;/script&gt;',false)->assertDontSee('<script>unsafe()</script>',false)->assertDontSee('class="birthday-sidebar"',false)->assertDontSee('party-playground');
     }
 
     public function test_invalid_styles_and_executable_uploads_are_rejected_atomically(): void

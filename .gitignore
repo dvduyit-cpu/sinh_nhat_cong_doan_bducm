@@ -1,6 +1,8 @@
 /data/sessions/
 /data/browser-check/
 /data/browser-layout/
+/data/browser-admin-review*/
+/data/redesign-*.png
 /data/reference-*
 /data/preview*.png
 /data/server-*.log

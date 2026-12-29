@@ -9,9 +9,9 @@ class BirthdayEvent extends Model {
     public $incrementing=false;
     protected $keyType='string';
     protected $guarded=[];
-    public function person(): BelongsTo { return $this->belongsTo(Member::class,'member'); }
+    public function person(): BelongsTo { return $this->belongsTo(Member::class,'member')->withTrashed(); }
     public function wishes(): HasMany { return $this->hasMany(Wish::class,'event')->orderBy('sequence'); }
     public function visibleToday(): bool {
-        return $this->person?->active && $this->date===today()->toDateString() && $this->person->birthday((int)today()->year)===today()->toDateString();
+        return $this->person?->active && !$this->person->trashed() && $this->date===today()->toDateString() && $this->person->birthday((int)today()->year)===today()->toDateString();
     }
 }

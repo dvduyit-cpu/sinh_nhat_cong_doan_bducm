@@ -32,15 +32,17 @@ class BirthdayController extends Controller {
             'message.required'=>'Viết một lời chúc nhỏ trước khi gửi nhé.',
             'message.max'=>'Lời chúc tối đa 1000 ký tự nhé.',
         ]);
-        DB::transaction(function()use($event,$data){
+        $status=app(\App\Services\WishModeration::class)->status($data['sender'],$data['message']);
+        DB::transaction(function()use($event,$data,$status){
             DB::table('settings')->where('name','password')->lockForUpdate()->first();
             $event->load('person');
             abort_unless($event->visibleToday(),403,'Chỉ nhận lời chúc trong ngày sinh nhật.');
-            $event->wishes()->create($data+['id'=>Str::random(20),'status'=>'approved','time'=>now()->format('Y-m-d H:i:s')]);
+            $event->wishes()->create($data+['id'=>Str::random(20),'status'=>$status,'time'=>now()->format('Y-m-d H:i:s')]);
         });
-        if($request->expectsJson()) return response()->json(['message'=>'Đã gửi lời chúc! Mọi người đều có thể xem bên dưới.'],201);
+        $feedback=$status==='pending'?'Lời chúc đã được gửi và đang chờ quản trị viên duyệt trước khi hiển thị.':'Đã gửi lời chúc! Mọi người đều có thể xem bên dưới.';
+        if($request->expectsJson()) return response()->json(['message'=>$feedback,'status'=>$status],201);
         $target=route('events.show',$event).'?open=1';
-        return redirect()->to($target)->with('success','Đã gửi lời chúc! Mọi người đều có thể xem bên dưới.');
+        return redirect()->to($target)->with('success',$feedback);
     }
     public function homeWish(Request $request) {
         $request->validate(['event'=>'required|string|max:100']);
@@ -56,9 +58,14 @@ class BirthdayController extends Controller {
     }
     public function admin(Request $request) {
         $configured=(bool)DB::table('settings')->where('name','password')->value('value');
-        $members=$request->session()->get('admin')?Member::orderBy('name')->get():collect();
-        $messages=$request->session()->get('admin')?Wish::with('birthdayEvent')->orderByDesc('sequence')->get():collect();
-        return view('admin',compact('configured','members','messages'));
+        if (!$request->session()->get('admin')) return view('admin',compact('configured'));
+        $data=$request->validate(['section'=>['nullable',Rule::in(['dashboard','members','wishes','gifts','import'])],'q'=>'nullable|string|max:100','status'=>['nullable',Rule::in(['pending','approved','hidden'])],'month'=>'nullable|integer|between:1,12']);
+        $section=$data['section']??'dashboard';$search=trim($data['q']??'');
+        $members=Member::query()->when($section==='members'&&$search,fn($q)=>$q->where(fn($q)=>$q->where('name','like','%'.$search.'%')->orWhere('unit','like','%'.$search.'%')->orWhere('email','like','%'.$search.'%')))->when($section==='members'&&!empty($data['month']),fn($q)=>$q->where('month',$data['month']))->orderBy('name')->paginate($section==='dashboard'?5:15,['*'],'members_page')->withQueryString();
+        $messages=Wish::with('birthdayEvent')->when($section==='wishes'&&$search,fn($q)=>$q->where(fn($q)=>$q->where('sender','like','%'.$search.'%')->orWhere('message','like','%'.$search.'%')))->when($section==='wishes'&&!empty($data['status']),fn($q)=>$q->where('status',$data['status']))->orderByRaw("CASE WHEN status = 'pending' THEN 0 ELSE 1 END")->orderByDesc('sequence')->paginate($section==='dashboard'?5:15,['*'],'wishes_page')->withQueryString();
+        $giftResults=DB::table('gift_draws')->join('events','events.id','=','gift_draws.event')->whereNotNull('gift_draws.prize')->when($section==='gifts'&&$search,fn($q)=>$q->where(fn($q)=>$q->where('events.name','like','%'.$search.'%')->orWhere('gift_draws.prize','like','%'.$search.'%')))->select('events.name','gift_draws.*')->orderByDesc('gift_draws.drawn_at')->paginate($section==='dashboard'?5:15,['*'],'gifts_page')->withQueryString();
+        $stats=['members'=>Member::count(),'today'=>BirthdayEvent::with('person')->where('date',today()->toDateString())->get()->filter->visibleToday()->count(),'pending'=>Wish::where('status','pending')->count(),'gifts'=>DB::table('gift_draws')->whereNotNull('prize')->count()];
+        return view('admin',compact('configured','members','messages','giftResults','section','search','stats'));
     }
     public function setup(Request $request) {
         $request->validate(['password'=>'required|string|min:12|max:100']);
@@ -82,7 +89,7 @@ class BirthdayController extends Controller {
         return redirect()->route('home');
     }
     public function member(Request $request, Birthdays $birthdays, ?Member $member=null) {
-        $data=$request->validate(['name'=>'required|string|max:100','unit'=>'nullable|string|max:150','day'=>'required|integer|between:1,31','month'=>'required|integer|between:1,12','gender'=>['required',Rule::in(['unspecified','female','male'])],'card_color'=>['required',Rule::in(['blue','red'])],'active'=>'sometimes|accepted']);
+        $data=$request->validate(['name'=>'required|string|max:100','unit'=>'nullable|string|max:150','email'=>'nullable|email:rfc|max:254','day'=>'required|integer|between:1,31','month'=>'required|integer|between:1,12','gender'=>['required',Rule::in(['unspecified','female','male'])],'card_color'=>['required',Rule::in(['blue','red'])],'active'=>'sometimes|accepted']);
         if (!checkdate((int)$data['month'],(int)$data['day'],2000)) throw ValidationException::withMessages(['day'=>'Ngày sinh không hợp lệ.']);
         $data['unit']=$data['unit']??''; $data['active']=$request->boolean('active');
         DB::transaction(function()use($member,$data,$birthdays){
@@ -90,12 +97,30 @@ class BirthdayController extends Controller {
             if ($member?->exists) $member->update($data); else Member::create($data+['id'=>Str::random(20)]);
             $birthdays->sync();
         });
-        return redirect()->route('admin')->with('success','Đã lưu thành viên và mẫu thiệp.');
+        return redirect()->route('admin',$request->input('return_section')==='members'?['section'=>'members']:[])->with('success','Đã lưu thành viên và mẫu thiệp.');
     }
     public function moderate(Request $request, Wish $wish) {
         $data=$request->validate(['status'=>['required',Rule::in(['pending','approved','hidden'])]]);
         $wish->update($data);
-        return redirect()->to(route('admin').'#moderation')->with('success','Đã cập nhật lời chúc.');
+        return redirect()->to(route('admin',['section'=>'wishes']))->with('success','Đã cập nhật lời chúc.');
+    }
+    public function destroyMember(Member $member) {
+        DB::transaction(function()use($member){
+            DB::table('settings')->where('name','password')->lockForUpdate()->first();
+            $member->update(['active'=>false]);
+            $member->delete();
+        });
+        return redirect()->route('admin',['section'=>'members'])->with('success','Đã xóa thành viên khỏi danh sách. Lịch sử sinh nhật và kết quả quà được giữ lại.');
+    }
+    public function destroyWish(Wish $wish) {
+        $wish->delete();
+        return redirect()->route('admin',['section'=>'wishes'])->with('success','Đã xóa lời chúc.');
+    }
+    public function editWish(Request $request,Wish $wish) {
+        $data=$request->validate(['sender'=>'required|string|max:100','message'=>'required|string|max:1000']);
+        $status=app(\App\Services\WishModeration::class)->status($data['sender'],$data['message']);
+        $wish->update($data+['status'=>$status==='pending'?'pending':$wish->status]);
+        return redirect()->route('admin',['section'=>'wishes'])->with('success','Đã cập nhật lời chúc.');
     }
     public function archive() {
         $events=BirthdayEvent::with('person')->orderByDesc('date')->get();

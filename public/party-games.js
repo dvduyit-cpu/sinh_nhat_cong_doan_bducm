@@ -5,21 +5,13 @@
   document.body.append(dialog);
   const body=dialog.querySelector('.party-dialog-body'),title=dialog.querySelector('h2'),status=dialog.querySelector('.party-game-status'),replay=dialog.querySelector('[data-party-replay]');
   let current='',timer=null,previousFocus=null,openedCards=new Set(),round=0;
-  const rewards=[['🌷','Một bó hoa yêu thương','Gửi một lời cảm ơn đến đồng nghiệp đã giúp bạn hôm nay.'],['☕','Hẹn một ly cà phê','Rủ một đồng nghiệp cùng nghỉ giải lao và kể một chuyện vui.'],['🌟','Ngôi sao của hôm nay','Kể một điều bạn tự hào nhất trong tuổi vừa qua.'],['📸','Một tấm ảnh kỷ niệm','Rủ mọi người chụp một tấm ảnh cùng nụ cười thật tươi.'],['💌','Lá thư may mắn','Viết một lời chúc thật riêng dành cho nhân vật chính.'],['🎵','Một giai điệu dành riêng','Chọn bản nhạc yêu thích và cùng ngân nga Happy Birthday!']];
   function fireworks(){document.dispatchEvent(new Event('party:fireworks'));}
   function save(text){try{localStorage.setItem('birthday-party-memory',JSON.stringify({date:new Date().toLocaleDateString('vi-VN'),text}));}catch{}const node=document.querySelector('[data-party-saved]');if(node)node.textContent='Kỷ niệm vừa lưu trên máy này: '+text;}
   try{const saved=JSON.parse(localStorage.getItem('birthday-party-memory'));if(saved)document.querySelector('[data-party-saved]').textContent='Kỷ niệm '+saved.date+': '+saved.text;}catch{}
   function clean(){clearTimeout(timer);timer=null;round++;}
   function reset(){clean();body.replaceChildren();status.textContent='';replay.hidden=false;}
-  function open(game){previousFocus=document.activeElement;current=game;render(game);if(!dialog.open)dialog.showModal();}
-  function render(game){reset();if(game==='gifts')gifts();if(game==='memory')memory();if(game==='candles')candles();}
-  function gifts(){
-    title.textContent='Chọn một hộp quà bí mật';
-    const intro=document.createElement('p');intro.textContent='Chạm vào một hộp quà. Một điều dễ thương đang chờ bạn!';body.append(intro);
-    const grid=document.createElement('div');grid.className='mystery-gifts';body.append(grid);
-    const shuffled=shuffle(rewards);let picked=false;
-    for(let i=0;i<6;i++){const b=document.createElement('button');b.type='button';b.className='mystery-gift';b.innerHTML='<span>🎁</span><small>Hộp quà '+(i+1)+'</small>';b.setAttribute('aria-label','Mở hộp quà '+(i+1));grid.append(b);b.addEventListener('click',()=>{if(picked)return;picked=true;for(const item of grid.children)item.disabled=true;b.classList.add('is-unwrapped');b.querySelector('span').textContent=shuffled[i][0];const result=document.createElement('div');result.className='gift-reveal';const h=document.createElement('h3');h.textContent=shuffled[i][0]+' '+shuffled[i][1];const p=document.createElement('p');p.textContent=shuffled[i][2];result.append(h,p);body.append(result);status.textContent='Mở thêm một vòng để khám phá món quà khác nhé.';save(shuffled[i][1]);fireworks();});}
-  }
+  function open(game){if(game==='gifts'){document.querySelector('#birthday-gifts')?.scrollIntoView({behavior:'smooth',block:'center'});document.querySelector('#gift-person')?.focus({preventScroll:true});return;}previousFocus=document.activeElement;current=game;render(game);if(!dialog.open)dialog.showModal();}
+  function render(game){reset();if(game==='memory')memory();if(game==='candles')candles();}
   function shuffle(items){const a=[...items];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
   function memory(){
     title.textContent='Ghép đôi kỷ niệm';const intro=document.createElement('p');intro.textContent='Lật hai ô để tìm hình giống nhau. Hoàn thành 6 cặp để nhận lời chúc đặc biệt.';body.append(intro);

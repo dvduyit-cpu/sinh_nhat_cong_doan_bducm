@@ -1,0 +1,3 @@
+<!doctype html><html lang="vi"><meta charset="utf-8"><body style="font-family:Arial,sans-serif;line-height:1.8;color:#18344c;background:#f4f8fc;padding:24px">
+<div style="max-width:560px;margin:auto;padding:32px;background:white;border-radius:16px"><p>GÓC KỶ NIỆM · QUÀ SINH NHẬT</p><h1>Chúc mừng {{ $recipientName }}!</h1><p>Bạn đã quay được món quà:</p><h2 style="color:#087f94">{{ $prize }}</h2><p>Thời gian quay: {{ $drawnAt }}</p><p>Kết quả đã được lưu. Bạn vui lòng liên hệ ban tổ chức để nhận món quà của mình.</p><p>Chúc bạn một tuổi mới nhiều sức khỏe, niềm vui và những điều tốt đẹp!</p></div>
+</body></html>

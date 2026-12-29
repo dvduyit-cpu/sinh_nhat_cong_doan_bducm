@@ -1,4 +1,5 @@
 <form method="post" action="{{ ($homeForm??false)?route('wishes.home'):route('wishes.store',$event) }}" class="public-wish-form">@csrf
 @if($homeForm??false)<label>G&#7917;i &#273;&#7871;n<select name="event" required>@foreach($events as $recipient)<option value="{{ $recipient->id }}" @selected(old('event')===$recipient->id)>{{ $recipient->name }}</option>@endforeach</select></label>@endif
 <label>Tên của bạn<input name="sender" value="{{ old('sender') }}" maxlength="100" required placeholder="Để người nhận biết bạn là ai…" autocomplete="name"></label><label>Lời chúc của bạn<textarea id="msg" name="message" maxlength="1000" required rows="4" placeholder="Viết một điều thật đẹp dành tặng hôm nay…">{{ old('message') }}</textarea></label>
+<p class="wish-guidance">Hãy gửi lời chúc lịch sự, tích cực. Từ ngữ thô tục sẽ bị chặn; nội dung cần xem xét sẽ chờ quản trị viên duyệt.</p>
 <div class="inline"><button type="button" class="secondary" data-quick-wish>Lời chúc nhanh</button><button type="submit">Gửi yêu thương 💌</button></div></form>

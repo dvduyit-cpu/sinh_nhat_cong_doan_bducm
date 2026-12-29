@@ -1,0 +1,17 @@
+@extends('layout')
+@section('title','Cấu hình Gmail | '.$site['site_name'])
+@section('content')
+<section class="panel narrow"><h1>Gmail gửi mã quay quà</h1><p>Đăng ký Gmail gửi thư của bạn. Người sinh nhật sẽ nhận mã vào email trong hồ sơ thành viên.</p>
+<p>{{ $gmailConfigured?'Đã lưu cấu hình. Cần gửi mã thực tế để kiểm tra Gmail có chấp nhận thông tin đăng nhập.':'Chưa cấu hình Gmail.' }}</p>
+<form method="post" action="{{ route('admin.email.update') }}">@csrf @method('PUT')
+<label>Địa chỉ Gmail gửi thư<input type="email" name="address" value="{{ old('address',$gmailAddress) }}" required maxlength="254" autocomplete="email"></label>
+<label>Tên hiển thị người gửi<input name="name" value="{{ old('name',$gmailName) }}" required maxlength="120"></label>
+<label>Mật khẩu ứng dụng Google<input type="password" name="app_password" autocomplete="new-password" @required(!$gmailConfigured) placeholder="{{ $gmailConfigured?'Để trống để giữ mật khẩu đã lưu':'16 ký tự từ Google' }}"></label>
+<p>Mật khẩu được mã hóa khi lưu và không hiển thị lại trong biểu mẫu.</p>
+<button type="submit">Lưu Gmail gửi mã</button>
+</form>
+<ol><li>Bật xác minh hai bước cho tài khoản Google gửi thư.</li><li>Mở <a href="https://myaccount.google.com/apppasswords" target="_blank" rel="noopener noreferrer">Mật khẩu ứng dụng Google</a>, tạo mật khẩu cho website sinh nhật.</li><li>Nhập mật khẩu ứng dụng vào biểu mẫu này và lưu.</li><li>Vào quản lý thành viên để thêm email người nhận.</li></ol>
+<p><a href="https://support.google.com/accounts/answer/185833?hl=vi" target="_blank" rel="noopener noreferrer">Hướng dẫn chính thức của Google</a>. Nếu không thấy mục mật khẩu ứng dụng, hãy kiểm tra điều kiện tài khoản theo hướng dẫn này.</p>
+<a href="{{ route('admin') }}">← Quản lý thành viên và kết quả quà</a>
+</section>
+@endsection

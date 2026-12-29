@@ -11,6 +11,8 @@
 /database/seed-data/hosting-design.json
 /deploy/hosting-seed/
 /deploy/hosting-seed.zip
+/deploy/hosting-demo/
+/deploy/hosting-demo.zip
 /vendor/
 /data/composer-cache/
 /data/legacy-php/

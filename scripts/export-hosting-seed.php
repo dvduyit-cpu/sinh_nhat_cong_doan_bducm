@@ -29,7 +29,7 @@ foreach(['migrations','settings','members','events','messages','gift_draws'] as 
     $schema=(array)DB::selectOne('SHOW CREATE TABLE `'.$table.'`');
     $ddl=array_values($schema)[1];
     $ddl=preg_replace('/\bAUTO_INCREMENT=\d+\s*/','',$ddl);
-    $ddl=preg_replace('/COLLATE[= ](?:utf8mb4_[A-Za-z0-9_]+)/','COLLATE=utf8mb4_unicode_ci',$ddl);
+    $ddl=preg_replace('/(COLLATE[= ])(?:utf8mb4_[A-Za-z0-9_]+)/','${1}utf8mb4_unicode_ci',$ddl);
     $sql.=$ddl.";\n\n";
 }
 $pdo=DB::connection()->getPdo();

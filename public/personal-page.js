@@ -2,8 +2,11 @@
   const page = document.querySelector('[data-personal-page]');
   if (!page) return;
   async function post(url, form) {
-    const response = await fetch(url, {method: 'POST', headers: {Accept: 'application/json'}, body: new FormData(form)});
-    const data = await response.json().catch(() => ({}));
+    const response = await fetch(url, {method: 'POST', credentials: 'same-origin', headers: {Accept: 'application/json'}, body: new FormData(form)});
+    const fallback = response.status === 419 ? 'Phiên đã hết hạn. Vui lòng tải lại trang.' : response.status === 404 ? 'Không tìm thấy chức năng này trên host. Vui lòng tải lại trang hoặc kiểm tra bản cập nhật.' : 'Host chưa trả về phản hồi hợp lệ. Vui lòng thử lại sau hoặc kiểm tra nhật ký lỗi trên host.';
+    let data;
+    try { data = await response.json(); } catch { throw Error(fallback); }
+    if (!data || typeof data !== 'object') throw Error(fallback);
     if (!response.ok) throw Error(Object.values(data.errors || {}).flat()[0] || (response.status === 419 ? 'Phiên đã hết hạn. Vui lòng tải lại trang.' : data.message || 'Chưa thực hiện được. Vui lòng thử lại sau.'));
     return data;
   }
@@ -32,6 +35,7 @@
       busy = true; submit.disabled = true; send.disabled = true; status.textContent = 'Đang mở những điều yêu thương…';
       try {
         const data = await post(unlock.action, unlock);
+        if (typeof data.url !== 'string' || !data.url) throw Error('Host chưa trả về địa chỉ thiệp. Vui lòng tải lại trang và thử lại.');
         sessionStorage.setItem('birthday-opened', new URL(data.url).pathname);
         location.assign(data.url);
       } catch (error) { status.textContent = error.message; }

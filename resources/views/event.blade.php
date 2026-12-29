@@ -2,7 +2,7 @@
 @section('celebrating', $unlocked ? '1' : '0')
 @section('title','Góc kỷ niệm của '.$event->name.' | '.$site['site_name'])
 @push('styles')<link rel="stylesheet" href="{{ asset('personal-page.css') }}?v=2">@endpush
-@push('scripts')<script src="{{ asset('personal-page.js') }}?v=2" defer></script>@endpush
+@push('scripts')<script src="{{ asset('personal-page.js') }}?v=3" defer></script>@endpush
 @section('content')
 <div class="personal-page" data-personal-page data-unlocked="{{ $unlocked ? '1' : '0' }}">
     <nav class="personal-nav" aria-label="Điều hướng"><a href="{{ route('home') }}#birthdays">← Tất cả thiệp</a><span>{{ $site['site_name'] }}</span><span>{{ \Carbon\Carbon::parse($event->date)->format('d / m / Y') }}</span></nav>

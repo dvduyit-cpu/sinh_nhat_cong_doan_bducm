@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="{{ asset('one-page.css') }}?v=2">@endpush
 @push('scripts')
     <script src="{{ asset('reference.js') }}?v=4" defer></script>
-<script src="{{ asset('one-page.js') }}?v=3" defer></script>@endpush
+<script src="{{ asset('one-page.js') }}?v=4" defer></script>@endpush
 @section('content')
 @php($wishes = $events->flatMap->wishes->sortByDesc('sequence'))
 @php($quickWishes = [$site['quick_1'], $site['quick_2'], $site['quick_3']])

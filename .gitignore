@@ -13,6 +13,7 @@
 /deploy/hosting-seed.zip
 /deploy/hosting-demo/
 /deploy/hosting-demo.zip
+/deploy/hosting-json-fix.zip
 /vendor/
 /data/composer-cache/
 /data/legacy-php/

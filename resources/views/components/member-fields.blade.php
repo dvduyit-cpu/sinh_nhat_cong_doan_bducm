@@ -8,6 +8,7 @@
         required></label>
 <label>Tháng<input type="number" name="month" min="1" max="12" value="{{ $restore ? old('month') : $member?->month }}"
         required></label>
+<label>Năm sinh (4 chữ số)<input type="number" name="birth_year" min="1900" max="{{ today()->year }}" value="{{ $restore ? old('birth_year') : $member?->birth_year }}" placeholder="Ví dụ: 1999"><small>Ngày và tháng lấy từ hai ô bên trên. Chỉ nhập năm, ví dụ 1999.</small></label>
 <label>Giới tính<select name="gender">
         <option value="unspecified"
             @selected(($restore ? old('gender') : ($member?->gender ?? 'unspecified')) === 'unspecified')>Chưa chọn</option>

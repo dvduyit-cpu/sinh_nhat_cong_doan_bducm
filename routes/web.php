@@ -17,8 +17,14 @@ Route::get('/admin',[Birthday::class,'admin'])->name('admin');
 Route::post('/admin/setup',[Birthday::class,'setup'])->middleware('throttle:5,1')->name('admin.setup');
 Route::post('/admin/login',[Birthday::class,'login'])->middleware('throttle:5,1')->name('admin.login');
 Route::middleware(EnsureBirthdayAdmin::class)->group(function(){
+    Route::get('/admin/gift-inventory', [\App\Http\Controllers\GiftManagementController::class, 'index'])->name('admin.inventory');
+    Route::post('/admin/gift-inventory', [\App\Http\Controllers\GiftManagementController::class, 'store'])->name('admin.inventory.store');
+    Route::put('/admin/gift-inventory/{id}', [\App\Http\Controllers\GiftManagementController::class, 'update'])->name('admin.inventory.update');
+    Route::post('/admin/spins/{event}', [\App\Http\Controllers\GiftManagementController::class, 'grant'])->name('admin.spins.grant');
+    Route::patch('/admin/gift-awards/{award}/collected', [\App\Http\Controllers\GiftManagementController::class, 'collect'])->whereNumber('award')->name('admin.gifts.collected');
     Route::get('/admin/email',[\App\Http\Controllers\GmailSettingsController::class,'edit'])->name('admin.email');
     Route::put('/admin/email',[\App\Http\Controllers\GmailSettingsController::class,'update'])->name('admin.email.update');
+    Route::post('/admin/email/test',[\App\Http\Controllers\GmailSettingsController::class,'sendTest'])->middleware('throttle:3,1')->name('admin.email.test');
     Route::get('/admin/design',[\App\Http\Controllers\DesignController::class,'edit'])->name('admin.design');
     Route::put('/admin/design',[\App\Http\Controllers\DesignController::class,'update'])->name('admin.design.update');
     Route::get('/templates',[Birthday::class,'templates'])->name('templates');

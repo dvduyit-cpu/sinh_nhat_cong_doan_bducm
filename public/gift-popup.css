@@ -1,0 +1,17 @@
+.gift-popup{position:fixed;inset:0;margin:auto;width:min(520px,calc(100% - 28px));max-height:88dvh;overflow:auto;padding:0;border:1px solid #eed5a2;border-radius:28px;background:linear-gradient(145deg,#fffdf6,#fff1f4);color:#172d55;box-shadow:0 28px 100px #142d5855}
+.gift-popup::backdrop{background:#142d5880;backdrop-filter:blur(5px)}
+.gift-popup [data-gift-fireworks]{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
+.gift-popup-content{position:relative;text-align:center;padding:36px 28px 28px}
+.gift-popup-close{position:absolute;top:10px;right:12px;border:0;background:transparent;color:#536884;font-size:30px;line-height:1;padding:6px 10px;cursor:pointer}
+.gift-popup-icon{display:block;font-size:68px;margin:8px 0 16px}
+.gift-popup-eyebrow{font-size:10px;letter-spacing:2px;color:#a27b31}
+.gift-popup h2{font-size:28px;color:#0455b6;margin:12px 0}
+.gift-popup-prize{display:block;font-size:30px;line-height:1.4;color:#bd7541;overflow-wrap:anywhere}
+.gift-popup [data-popup-message]{font-size:15px;line-height:1.85;margin:20px 0}
+.gift-popup-history{margin:22px 0;padding:16px;text-align:left;border-radius:16px;background:#ffffffa8;border:1px solid #e8dfcf}
+.gift-popup-history h3{font-size:15px;margin:0 0 10px}.gift-popup-history ul{margin:0;padding-left:20px;font-size:13px;line-height:1.8;max-height:150px;overflow:auto}
+.gift-popup-content>button:last-child{border:0;border-radius:14px;padding:13px 22px;background:#0455b6;color:white;font-weight:700;cursor:pointer}
+@media(max-width:480px){.gift-popup-content{padding:28px 20px 22px}.gift-popup-prize{font-size:25px}.gift-popup h2{font-size:24px}}
+.personal-page [data-gift-history],.gift-popup [data-popup-history]{box-sizing:border-box;width:fit-content;max-width:100%;margin:12px auto 20px;padding:0 0 0 20px;text-align:left;list-style-position:outside}
+.personal-page [data-gift-history] li,.gift-popup [data-popup-history] li{padding-left:4px;margin:6px 0;line-height:1.7;overflow-wrap:anywhere}
+.gift-popup-history h3{text-align:center}

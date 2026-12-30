@@ -20,6 +20,7 @@ class BirthdayGiftTest extends TestCase
         $this->travelTo(now()->setTime(12,0));
         $this->withoutMiddleware(\Illuminate\Routing\Middleware\ThrottleRequests::class);
         Mail::fake();
+        DB::table('gift_inventory')->update(['quantity'=>100]);
     }
     private function birthday(string $id='person',?string $email='person@example.test'): BirthdayEvent {
         Member::create(['id'=>$id,'name'=>'Nguyễn An','unit'=>'Văn phòng','email'=>$email,'day'=>today()->day,'month'=>today()->month,'active'=>true,'gender'=>'female','card_color'=>'blue']);
@@ -61,11 +62,12 @@ class BirthdayGiftTest extends TestCase
         $first=$this->birthday();$second=$this->birthday('second','second@example.test');
         $first->wishes()->create(['id'=>'first-wish','sender'=>'A friend','message'=>'A special wish only for the first person','status'=>'approved','time'=>now()]);
         $second->wishes()->create(['id'=>'second-wish','sender'=>'Another friend','message'=>'A private wish for the second person','status'=>'approved','time'=>now()]);
-        $this->get(route('events.show',$first))->assertOk()->assertSee('data-personal-unlock',false)->assertDontSee('A special wish only for the first person')->assertDontSee('personal-gift-form');
+        $this->get('/')->assertOk()->assertDontSee('background-music.js');
+        $this->get(route('events.show',$first))->assertOk()->assertSee('data-personal-unlock',false)->assertDontSee('A special wish only for the first person')->assertDontSee('personal-gift-form')->assertDontSee('background-music.js');
         $code=$this->code($first);
         $this->postJson(route('card.unlock',$first),['code'=>$code])->assertOk();
-        $this->get(route('events.show',$first))->assertOk()->assertSee('A special wish only for the first person')->assertSee('personal-gift-form')->assertDontSee('data-gift-wheel')->assertDontSee('A private wish for the second person');
-        $this->get(route('events.show',$second))->assertOk()->assertSee('data-personal-unlock',false)->assertDontSee('personal-gift-form');
+        $this->get(route('events.show',$first))->assertOk()->assertSee('A special wish only for the first person')->assertSee('personal-gift-form')->assertDontSee('data-gift-wheel')->assertDontSee('A private wish for the second person')->assertSee('background-music.js');
+        $this->get(route('events.show',$second))->assertOk()->assertSee('data-personal-unlock',false)->assertDontSee('personal-gift-form')->assertDontSee('background-music.js');
         $this->getJson(route('events.memories',$second))->assertForbidden();
         $this->postJson(route('gift.draw',$second))->assertUnprocessable();
         $this->travel(11)->minutes();

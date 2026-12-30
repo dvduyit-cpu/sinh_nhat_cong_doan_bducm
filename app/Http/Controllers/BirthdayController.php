@@ -27,7 +27,9 @@ class BirthdayController extends Controller {
         $gift=$unlocked?DB::table('gift_draws')->where('event',$event->id)->value('prize'):null;
         $keepsakes=$unlocked?BirthdayEvent::where('member',$event->member)->where('date','<=',today()->toDateString())
             ->withCount(['wishes'=>fn($q)=>$q->where('status','approved')])->orderByDesc('date')->get():collect();
-        return view('event',compact('event','wishes','unlocked','gift','keepsakes'));
+        $giftHistory = $unlocked ? DB::table('gift_awards')->where('event',$event->id)->orderByDesc('id')->get() : collect();
+        $remainingSpins = $unlocked ? $event->remainingGiftSpins() : 0;
+        return view('event',compact('event','wishes','unlocked','gift','keepsakes','giftHistory','remainingSpins'));
     }
     public function memories(Request $request, BirthdayEvent $event) {
         $event->load('person');
@@ -74,8 +76,8 @@ class BirthdayController extends Controller {
         $section=$data['section']??'dashboard';$search=trim($data['q']??'');
         $members=Member::query()->when($section==='members'&&$search,fn($q)=>$q->where(fn($q)=>$q->where('name','like','%'.$search.'%')->orWhere('unit','like','%'.$search.'%')->orWhere('email','like','%'.$search.'%')))->when($section==='members'&&!empty($data['month']),fn($q)=>$q->where('month',$data['month']))->orderBy('name')->paginate($section==='dashboard'?5:15,['*'],'members_page')->withQueryString();
         $messages=Wish::with('birthdayEvent')->when($section==='wishes'&&$search,fn($q)=>$q->where(fn($q)=>$q->where('sender','like','%'.$search.'%')->orWhere('message','like','%'.$search.'%')))->when($section==='wishes'&&!empty($data['status']),fn($q)=>$q->where('status',$data['status']))->orderByRaw("CASE WHEN status = 'pending' THEN 0 ELSE 1 END")->orderByDesc('sequence')->paginate($section==='dashboard'?5:15,['*'],'wishes_page')->withQueryString();
-        $giftResults=DB::table('gift_draws')->join('events','events.id','=','gift_draws.event')->whereNotNull('gift_draws.prize')->when($section==='gifts'&&$search,fn($q)=>$q->where(fn($q)=>$q->where('events.name','like','%'.$search.'%')->orWhere('gift_draws.prize','like','%'.$search.'%')))->select('events.name','gift_draws.*')->orderByDesc('gift_draws.drawn_at')->paginate($section==='dashboard'?5:15,['*'],'gifts_page')->withQueryString();
-        $stats=['members'=>Member::count(),'today'=>BirthdayEvent::with('person')->where('date',today()->toDateString())->get()->filter->visibleToday()->count(),'pending'=>Wish::where('status','pending')->count(),'gifts'=>DB::table('gift_draws')->whereNotNull('prize')->count()];
+        $giftResults=DB::table('gift_awards')->join('events','events.id','=','gift_awards.event')->whereNotNull('gift_awards.prize')->when($section==='gifts'&&$search,fn($q)=>$q->where(fn($q)=>$q->where('events.name','like','%'.$search.'%')->orWhere('gift_awards.prize','like','%'.$search.'%')))->select('events.name','gift_awards.*')->orderByDesc('gift_awards.drawn_at')->paginate($section==='dashboard'?5:15,['*'],'gifts_page')->withQueryString();
+        $stats=['members'=>Member::count(),'today'=>BirthdayEvent::with('person')->where('date',today()->toDateString())->get()->filter->visibleToday()->count(),'pending'=>Wish::where('status','pending')->count(),'gifts'=>DB::table('gift_awards')->count()];
         return view('admin',compact('configured','members','messages','giftResults','section','search','stats'));
     }
     public function setup(Request $request) {
@@ -100,8 +102,8 @@ class BirthdayController extends Controller {
         return redirect()->route('home');
     }
     public function member(Request $request, Birthdays $birthdays, ?Member $member=null) {
-        $data=$request->validate(['name'=>'required|string|max:100','unit'=>'nullable|string|max:150','email'=>'nullable|email:rfc|max:254','day'=>'required|integer|between:1,31','month'=>'required|integer|between:1,12','gender'=>['required',Rule::in(['unspecified','female','male'])],'card_color'=>['required',Rule::in(['blue','red'])],'active'=>'sometimes|accepted']);
-        if (!checkdate((int)$data['month'],(int)$data['day'],2000)) throw ValidationException::withMessages(['day'=>'Ngày sinh không hợp lệ.']);
+        $data=$request->validate(['name'=>'required|string|max:100','unit'=>'nullable|string|max:150','email'=>'nullable|email:rfc|max:254','day'=>'required|integer|between:1,31','month'=>'required|integer|between:1,12','birth_year'=>'nullable|integer|between:1900,'.today()->year,'gender'=>['required',Rule::in(['unspecified','female','male'])],'card_color'=>['required',Rule::in(['blue','red'])],'active'=>'sometimes|accepted']);
+        if (!checkdate((int)$data['month'],(int)$data['day'],(int)($data['birth_year']??2000))) throw ValidationException::withMessages(['day'=>'Ngày sinh không hợp lệ.']);
         $data['unit']=$data['unit']??''; $data['active']=$request->boolean('active');
         DB::transaction(function()use($member,$data,$birthdays){
             DB::table('settings')->where('name','password')->lockForUpdate()->first();

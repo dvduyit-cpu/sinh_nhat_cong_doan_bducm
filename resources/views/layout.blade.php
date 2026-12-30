@@ -17,8 +17,8 @@
     <link rel="stylesheet" href="{{ asset('flip-cards.css') }}?v=13">
     <script src="{{ asset('birthday.js') }}?v=15" defer></script>
     <script src="{{ asset('birthday-music.js') }}?v=15" defer></script>
-    @if(request()->routeIs('home','events.show'))<script src="{{ asset('background-music.js') }}?v=1" defer></script>@endif
-    <script src="{{ asset('party.js') }}?v=16" defer></script>
+    @if(request()->routeIs('events.show') && ($unlocked ?? false))<script src="{{ asset('background-music.js') }}?v=4" defer></script>@endif
+    <script src="{{ asset('party.js') }}?v=17" defer></script>
     <script src="{{ asset('flip-cards.js') }}?v=16" defer></script>
     <link rel="stylesheet" href="{{ asset('envelopes.css') }}?v=13">@stack('styles')
     <link rel="stylesheet" href="{{ asset('customization.css') }}?v=1">
@@ -32,18 +32,27 @@
             --site-font: {!! \App\Services\SiteSettings::FONTS[$site['font']] !!};
             --site-gap: {{ (int) $site['spacing'] }}px;
             --site-radius: {{ (int) $site['radius'] }}px;
-            --site-size: {{ (int) $site['font_size'] }}px
+            --site-size: {{ (int) $site['font_size'] }}px;
+            @foreach(['heading', 'birthday', 'description'] as $part)
+            --hero-{{ $part }}-font: {!! \App\Services\SiteSettings::HERO_FONTS[$site['hero_'.$part.'_font']] !!};
+            --hero-{{ $part }}-size: {{ (int) $site['hero_'.$part.'_size'] }}px;
+            --hero-{{ $part }}-mobile-size: {{ (int) $site['hero_'.$part.'_mobile_size'] }}px;
+            --hero-{{ $part }}-weight: {{ (int) $site['hero_'.$part.'_weight'] }};
+            --hero-{{ $part }}-style: {{ $site['hero_'.$part.'_style'] === 'italic' ? 'italic' : 'normal' }};
+            @endforeach
         }
     </style>@if($adminArea)
         <link rel="stylesheet" href="{{ asset('admin.css') }}?v=2">
     <script src="{{ asset('admin.js') }}?v=2" defer></script>@else
     <link rel="stylesheet" href="{{ asset('site-refresh.css') }}?v=2">@endif
     <link rel="stylesheet" href="{{ asset('card-motion.css') }}?v=1">
+    <link rel="stylesheet" href="{{ asset('hero-typography.css') }}?v=2">
 </head>
 
 <body
     class="{{ $adminArea ? (session('admin') ? 'admin-area' : 'admin-login-page') : '' }} {{ View::yieldContent('celebrating') === '1' ? 'party-page' : '' }} {{ request()->routeIs('home') ? 'reference-page' : '' }} {{ request()->routeIs('events.show') ? 'public-detail' : '' }}"
-    data-celebrating="@yield('celebrating', '0')" data-midnight="{{ today()->addDay()->getTimestamp() * 1000 }}">
+    @if(request()->routeIs('events.show') && ($unlocked ?? false) && $site['music_file']) data-music-src="{{ asset($site['music_file']) }}" @endif
+    data-music-volume="{{ (int) $site['music_volume'] }}" data-celebrating="@yield('celebrating', '0')" data-midnight="{{ today()->addDay()->getTimestamp() * 1000 }}">
     <div class="ambient" aria-hidden="true"><i></i><i></i><i></i></div><canvas id="celebration"
         aria-hidden="true"></canvas>
     @if($adminArea && session('admin')) @include('partials.admin-shell') @endif
@@ -56,7 +65,9 @@
         </div>@endif
         @yield('content')
     </main>
+    @unless(request()->routeIs('events.show'))
     <footer>{{ $site['site_name'] }} · Gửi ngàn yêu thương</footer>
+    @endunless
     @if(View::yieldContent('celebrating') === '1')<button type="button" id="celebrate-button" class="celebrate-button">🎉
     Tung niềm vui</button>@endif
     <script src="{{ asset('celebration.js') }}?v=3" defer></script>

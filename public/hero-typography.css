@@ -1,0 +1,25 @@
+.reference-page .one-page .birthday-hero h1{font-family:var(--hero-heading-font)!important;font-size:var(--hero-heading-size)!important;font-weight:var(--hero-heading-weight)!important;font-style:var(--hero-heading-style)!important}
+.reference-page .one-page .birthday-hero h1 em{font-family:var(--hero-birthday-font)!important;font-size:var(--hero-birthday-size)!important;font-weight:var(--hero-birthday-weight)!important;font-style:var(--hero-birthday-style)!important}
+.reference-page .one-page .birthday-hero p{font-family:var(--hero-description-font)!important;font-size:var(--hero-description-size)!important;font-weight:var(--hero-description-weight)!important;font-style:var(--hero-description-style)!important}
+@media(max-width:700px){
+    .reference-page .one-page .birthday-hero h1{font-size:var(--hero-heading-mobile-size)!important}
+    .reference-page .one-page .birthday-hero h1 em{font-size:var(--hero-birthday-mobile-size)!important}
+    .reference-page .one-page .birthday-hero p{font-size:var(--hero-description-mobile-size)!important}
+}
+.hero-font-preview{padding:20px;border:1px solid #d9e4f5;border-radius:14px;background:linear-gradient(120deg,#edf5ff,#fff5f3);color:#0455b6;overflow-wrap:anywhere;line-height:1.4;margin:16px 0}
+.hero-font-preview p{margin:10px 0}
+.reference-page .one-page .birthday-hero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px;align-items:center;min-height:360px!important;padding:30px 36px 34px}
+.reference-page .one-page .birthday-hero>div{min-width:0}
+.reference-page .one-page .birthday-hero h1{margin:18px 0 12px;line-height:1.05;overflow-wrap:anywhere}
+.reference-page .one-page .birthday-hero h1 em{line-height:1.05;padding-bottom:4px}
+.reference-page .one-page .birthday-hero h1 em:after{display:none}
+.reference-page .one-page .birthday-hero p{margin:12px 0 10px;line-height:1.7}
+.reference-page .one-page .birthday-hero .hero-cake{width:100%;max-width:400px;margin:0 auto}
+.reference-page .one-page .birthday-hero .hero-actions{margin-top:16px}
+@media(max-width:700px){
+    .reference-page .one-page .birthday-hero{gap:12px;padding:24px 20px;grid-template-columns:minmax(0,1.2fr) minmax(0,0.8fr)}
+}
+@media(max-width:480px){
+    .reference-page .one-page .birthday-hero{grid-template-columns:minmax(0,1fr);gap:4px}
+    .reference-page .one-page .birthday-hero .hero-cake{width:65%;max-width:240px}
+}

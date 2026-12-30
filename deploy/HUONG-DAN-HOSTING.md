@@ -56,3 +56,22 @@ Không cần chạy seeder mẫu sau khi đã nhập danh sách thật.
 - Vào `/admin/email` cấu hình lại Gmail gửi mã/kết quả. Không có mật khẩu Gmail trong gói.
 - Giữ file JSON/SQL/ZIP ngoài `public`; chỉ tải SQL lên phpMyAdmin để import. Chúng chứa dữ liệu thành viên và không cần được truy cập qua website.
 - Muốn xuất lại danh sách từ máy nguồn: `php scripts/export-hosting-seed.php`. Lệnh chỉ đọc database, không sửa dữ liệu nguồn. ZIP không bao gồm `.env` thật hoặc `APP_KEY`.
+# Email sinh nhật tự động
+
+## Kho quà và lượt bổ sung
+
+Sau khi cập nhật mã nguồn, chạy `php artisan migrate --force` và `php artisan view:cache` trên hosting. Vào **Admin → Kho quà & cấp lượt** (`/admin/gift-inventory`) để thêm tên quà, nhập số lượng còn lại hoặc tắt một món quà. Ba món quà cũ được khởi tạo với số lượng 0; nhập tồn thực tế trước khi mở nhận quà. Lịch sử quà cũ được giữ lại, không tự trừ vào tồn mới nhập.
+
+Mỗi lượt chọn đều giữa các loại quà đang bật và còn hàng, tự trừ một đơn vị. Không có quà thì không mất lượt. Tại cùng trang, tìm người nhận, chọn kỳ sinh nhật và nhập số lượt cấp thêm cùng lý do. Lượt bổ sung dùng được trong thiệp của kỳ đó, kể cả sau sinh nhật; người nhận tải lại thiệp nếu đang mở trang trước lúc được cấp. Mỗi lần nhận quà có lịch sử và trạng thái gửi email riêng.
+
+Trong quản trị, cấu hình Gmail tại `/admin/email` và tải logo Công đoàn, logo Phân hiệu tại `/admin/design`. Tên đơn vị có thể sửa tại cùng trang giao diện.
+
+Thêm cron chạy mỗi phút trên hosting (thay đường dẫn PHP và dự án theo máy chủ):
+
+```cron
+* * * * * cd /duong-dan/sinh-nhat && /usr/bin/php artisan schedule:run >> /duong-dan/sinh-nhat/storage/logs/scheduler.log 2>&1
+```
+
+Lịch gửi chạy lúc **07:00 giờ Việt Nam** mỗi ngày. Chỉ nhân sự đang hoạt động, có email hợp lệ và sinh nhật hôm nay được nhận thư. Ngày không có sinh nhật sẽ không gửi. Email đã gửi thành công được ghi nhận để tránh gửi lại khi chạy lại lệnh; lỗi SMTP được giữ lại để có thể thử lại. Nếu máy chủ dừng ngay sau khi SMTP nhận thư nhưng trước khi ghi nhận, lần thử lại có thể gửi trùng.
+
+Kiểm tra lịch bằng `php artisan schedule:list`. Lệnh `php artisan birthdays:send-greetings` gửi thực tế cho sinh nhật hôm nay, chỉ chạy thủ công khi muốn gửi hoặc thử lại sau lỗi. Cần đặt `APP_URL` đúng tên miền để liên kết thiệp trong email hoạt động.

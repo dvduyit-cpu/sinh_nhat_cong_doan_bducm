@@ -10,6 +10,18 @@ use Tests\TestCase;
 class GmailSettingsTest extends TestCase
 {
     use RefreshDatabase;
+    public function test_admin_can_send_test_email_only_after_configuration(): void {
+        \Illuminate\Support\Facades\Mail::fake();
+        $this->post('/admin/email/test', ['recipient'=>'recipient@example.com'])->assertRedirect('/admin');
+        $this->withSession(['admin'=>true])->post('/admin/email/test', ['recipient'=>'recipient@example.com'])->assertSessionHas('warning');
+        \Illuminate\Support\Facades\Mail::assertNothingSent();
+        $this->put('/admin/email', ['address'=>'sender@gmail.com','name'=>'Sinh nhật','app_password'=>'abcdefghijklmnop'])->assertSessionHasNoErrors();
+        $this->post('/admin/email/test', ['recipient'=>'recipient@example.com'])->assertRedirect('/admin/email')->assertSessionHas('success');
+        \Illuminate\Support\Facades\Mail::assertSent(\App\Mail\TestEmail::class, fn ($mail) => $mail->hasTo('recipient@example.com'));
+        \Illuminate\Support\Facades\Mail::assertSentCount(1);
+        $this->travel(61)->seconds();
+        $this->post('/admin/email/test', ['recipient'=>'invalid'])->assertSessionHasErrors('recipient');
+    }
     public function test_only_admin_can_store_encrypted_gmail_credentials(): void {
         $this->get('/admin/email')->assertRedirect('/admin');
         $this->put('/admin/email',[])->assertRedirect('/admin');

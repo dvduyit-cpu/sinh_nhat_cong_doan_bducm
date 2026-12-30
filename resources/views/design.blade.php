@@ -16,11 +16,16 @@
                     <h2>01 · Thương hiệu & hình ảnh</h2><label>Tên website / đơn vị<input name="site_name" maxlength="120"
                             value="{{ old('site_name', $site['site_name']) }}" required></label>
                     <div class="design-fields">
-                        @foreach(['logo' => 'Logo', 'hero_image' => 'Ảnh đầu trang', 'memory_image_1' => 'Ảnh kỷ niệm thứ nhất', 'memory_image_2' => 'Ảnh kỷ niệm thứ hai'] as $key => $label)
+                        @foreach(['logo' => 'Logo Phân hiệu', 'union_logo' => 'Logo Công đoàn', 'hero_image' => 'Ảnh đầu trang', 'memory_image_1' => 'Ảnh kỷ niệm thứ nhất', 'memory_image_2' => 'Ảnh kỷ niệm thứ hai'] as $key => $label)
                             <div class="design-upload"><label>{{ $label }}<input type="file" name="{{ $key }}"
                                         accept="image/png,image/jpeg,image/webp"></label>@if($site[$key])<img
                                             src="{{ asset($site[$key]) }}" alt="{{ $label }}"><label class="check-row"><input
-                                        type="checkbox" name="remove_{{ $key }}" value="1"> Gỡ ảnh hiện tại</label>@endif</div>
+                                        type="checkbox" name="remove_{{ $key }}" value="1"> Gỡ ảnh hiện tại</label>@endif
+                                @if(in_array($key, ['logo', 'union_logo']))
+                                    <button type="button" data-logo-editor="{{ $key }}" data-logo-label="{{ $label }}">Zoom / Cắt logo</button>
+                                    <small data-logo-status role="status"></small>
+                                @endif
+                            </div>
                         @endforeach
                     </div><small>PNG, JPG hoặc WebP · Tối đa 4 MB mỗi ảnh. Logo nên dùng nền trong suốt.</small>
                 </section>
@@ -33,6 +38,58 @@
                     <div class="design-fields">
                         @foreach(['primary' => 'Màu chủ đạo', 'accent' => 'Màu nhấn', 'background' => 'Nền trang', 'surface' => 'Nền các khối', 'text_color' => 'Màu chữ'] as $key => $label)<label>{{ $label }}<input
                         type="color" name="{{ $key }}" value="{{ old($key, $site[$key]) }}"></label>@endforeach</div>
+                </section>
+                <section class="panel">
+                    <h2>Chữ ở phần chúc mừng sinh nhật</h2>
+                    <p>Nhập nội dung, chọn font và cỡ chữ riêng cho từng dòng. Thay đổi chỉ áp dụng lên website sau khi lưu.</p>
+                    <label>Dòng giới thiệu nhỏ<input name="hero_eyebrow" maxlength="3000" value="{{ old('hero_eyebrow', $site['hero_eyebrow']) }}" required></label>
+                    <small>Ngày bên cạnh được tự động cập nhật mỗi ngày.</small>
+                    @foreach(['heading' => 'Chúc mừng', 'birthday' => 'Sinh nhật', 'description' => 'Lời chúc bên dưới'] as $part => $label)
+                        <fieldset class="hero-font-controls" data-hero-part="{{ $part }}">
+                            <legend>{{ $label }}</legend>
+                            @foreach(($part === 'description' ? ['extra_4' => 'Lời chúc · Dòng 1', 'copy_4' => 'Lời chúc · Dòng 2'] : [$part === 'heading' ? 'extra_3' : 'copy_3' => 'Nội dung hiển thị']) as $textKey => $textLabel)
+                                <label>{{ $textLabel }}<textarea name="{{ $textKey }}" rows="2" maxlength="3000" required>{{ old($textKey, $site[$textKey]) }}</textarea></label>
+                            @endforeach
+                            <div class="design-fields">
+                                <label>Font chữ<select name="hero_{{ $part }}_font">
+                                    @foreach(['playfair' => 'Playfair Display', 'golden' => 'Golden Hopes', 'montserrat' => 'Montserrat', 'vietnam' => 'Be Vietnam Pro', 'serif' => 'Georgia', 'arial' => 'Arial', 'system' => 'Phông hệ thống'] as $fontKey => $fontLabel)
+                                        <option value="{{ $fontKey }}" data-family="{{ \App\Services\SiteSettings::HERO_FONTS[$fontKey] }}" @selected(old('hero_'.$part.'_font', $site['hero_'.$part.'_font']) === $fontKey)>{{ $fontLabel }}</option>
+                                    @endforeach
+                                </select></label>
+                                <label>Độ đậm<select name="hero_{{ $part }}_weight">
+                                    @foreach([400 => 'Thường', 500 => 'Vừa', 600 => 'Hơi đậm', 700 => 'Đậm', 800 => 'Rất đậm', 900 => 'Đậm nhất'] as $weight => $weightLabel)
+                                        <option value="{{ $weight }}" @selected((int) old('hero_'.$part.'_weight', $site['hero_'.$part.'_weight']) === $weight)>{{ $weightLabel }}</option>
+                                    @endforeach
+                                </select></label>
+                                <label>Cỡ chữ máy tính (px)<input type="number" name="hero_{{ $part }}_size" min="10" max="140" value="{{ old('hero_'.$part.'_size', $site['hero_'.$part.'_size']) }}" required></label>
+                                <label>Cỡ chữ điện thoại (px)<input type="number" name="hero_{{ $part }}_mobile_size" min="10" max="100" value="{{ old('hero_'.$part.'_mobile_size', $site['hero_'.$part.'_mobile_size']) }}" required></label>
+                                <label>Kiểu chữ<select name="hero_{{ $part }}_style">
+                                    <option value="normal" @selected(old('hero_'.$part.'_style', $site['hero_'.$part.'_style']) === 'normal')>Đứng</option>
+                                    <option value="italic" @selected(old('hero_'.$part.'_style', $site['hero_'.$part.'_style']) === 'italic')>Nghiêng</option>
+                                </select></label>
+                            </div>
+                        </fieldset>
+                    @endforeach
+                    <label>Xem trước trên<select id="hero-preview-device"><option value="desktop">Máy tính</option><option value="mobile">Điện thoại</option></select></label>
+                    <div class="hero-font-preview" aria-label="Xem trước chữ phần sinh nhật">
+                        <small data-hero-eyebrow></small>
+                        <div data-hero-preview="heading"></div>
+                        <div data-hero-preview="birthday"></div>
+                        <p data-hero-preview="description"></p>
+                    </div>
+                    <small>Golden Hopes có một kiểu chữ gốc; trình duyệt có thể mô phỏng nét đậm hoặc nghiêng.</small>
+                </section>
+                <section class="panel">
+                    <h2>Nhạc nền & âm lượng</h2>
+                    <label>Tải file nhạc nền<input type="file" name="music_file" accept=".mp3,.wav,.ogg,audio/mpeg,audio/wav,audio/ogg"></label>
+                    <small>MP3, WAV hoặc OGG · Tối đa 20 MB (phụ thuộc giới hạn tải lên của hosting). Nhạc phát lặp lại sau khi người nhận nhập đúng mã mở thiệp.</small>
+                    @if($site['music_file'])
+                        <p>Nghe thử nhạc đang lưu:</p>
+                        <audio controls preload="none" src="{{ asset($site['music_file']) }}" style="width:100%">Trình duyệt chưa hỗ trợ phát nhạc.</audio>
+                        <label class="check-row"><input type="checkbox" name="remove_music_file" value="1">Gỡ file nhạc, dùng nhạc mặc định</label>
+                    @endif
+                    <label>Âm lượng nhạc nền <output>{{ old('music_volume', $site['music_volume']) }}%</output><input type="range" name="music_volume" min="0" max="100" step="1" data-unit="%" value="{{ old('music_volume', $site['music_volume']) }}"></label>
+                    <p>0% để tắt tiếng, 100% để phát lớn nhất. Lưu rồi tải lại trang sinh nhật để áp dụng.</p>
                 </section>
                 <section class="panel">
                     <h2>03 · Bố cục cân đối</h2>
@@ -50,6 +107,7 @@
                     <p>Mở từng mục để sửa tiêu đề, lời giới thiệu và nhãn hiển thị. Nội dung được lưu dưới dạng văn bản.</p>
                     <input type="search" id="copy-search" placeholder="Tìm nội dung cần chỉnh…"
                         aria-label="Tìm nội dung">@foreach(\App\Services\SiteSettings::texts() as $key => $default)
+                            @continue(in_array($key, ['hero_eyebrow', 'extra_3', 'copy_3', 'extra_4', 'copy_4']))
                             <details class="copy-field">
                                 <summary>{{ \Illuminate\Support\Str::limit($default, 85) }}</summary><label>Nội dung hiển
                                     thị<textarea name="{{ $key }}" rows="{{ mb_strlen($default) > 150 ? 5 : 2 }}" required
@@ -74,6 +132,22 @@
         <div class="design-save"><span>Thay đổi chỉ áp dụng khi bạn lưu.</span><button type="submit">Lưu giao diện & nội
                 dung</button></div>
     </form>
+    <dialog id="logo-editor" aria-labelledby="logo-editor-title">
+        <h2 id="logo-editor-title">Điều chỉnh logo</h2>
+        <p>Kéo ảnh để căn vị trí. Dùng thanh zoom để phóng to hoặc thu nhỏ.</p>
+        <canvas width="500" height="500" aria-label="Xem trước vùng cắt logo"></canvas>
+        <label>Zoom <output data-logo-zoom-value>100%</output><input data-logo-zoom type="range" min="0.25" max="4" step="0.01" value="1"></label>
+        <label>Vị trí ngang<input data-logo-x type="range" min="-500" max="500" value="0"></label>
+        <label>Vị trí dọc<input data-logo-y type="range" min="-500" max="500" value="0"></label>
+        <p data-logo-error role="alert"></p>
+        <div class="logo-editor-actions"><button type="button" data-logo-reset>Đặt lại</button><button type="button" data-logo-cancel>Hủy</button><button type="button" data-logo-apply>Áp dụng cắt</button></div>
+        <small>Logo được xuất PNG 500 × 500 px. Bấm “Lưu giao diện & nội dung” để lưu lên website.</small>
+    </dialog>
 @endsection
+@push('styles')
+<link rel="stylesheet" href="{{ asset('fonts/hero-fonts.css') }}?v=1">
+<link rel="stylesheet" href="{{ asset('logo-editor.css') }}?v=1">
+@endpush
 @push('scripts')
-<script src="{{ asset('customization.js') }}?v=1" defer></script>@endpush
+<script src="{{ asset('customization.js') }}?v=4" defer></script>
+<script src="{{ asset('logo-editor.js') }}?v=1" defer></script>@endpush

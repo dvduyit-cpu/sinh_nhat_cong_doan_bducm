@@ -10,6 +10,20 @@ use Tests\TestCase;
 class AdminManagementTest extends TestCase
 {
     use RefreshDatabase;
+    public function test_birth_year_is_editable_and_shown_before_unit(): void {
+        $person=$this->person('birth-year','Nguyễn An');
+        $data=$person->getAttributes();
+        $data['birth_year']=1990;
+        $this->withSession(['admin'=>true])->put(route('members.update',$person),$data)->assertSessionHasNoErrors();
+        $this->assertSame(1990,$person->fresh()->birth_year);
+        $event=BirthdayEvent::where('member',$person->id)->firstOrFail();
+        $this->get(route('events.show',$event))->assertOk()->assertSeeInOrder(['Nguyễn An',sprintf('%02d/%02d/1990',$person->day,$person->month),'Đào tạo']);
+        $data['birth_year']=today()->year+1;
+        $this->put(route('members.update',$person),$data)->assertSessionHasErrors('birth_year');
+        $data['birth_year']=null;
+        $this->put(route('members.update',$person),$data)->assertSessionHasNoErrors();
+        $this->get(route('events.show',$event))->assertOk()->assertSee('Chưa cập nhật năm sinh');
+    }
     private function person(string $id,string $name): Member {
         return Member::create(['id'=>$id,'name'=>$name,'unit'=>'Đào tạo','email'=>$id.'@example.test','day'=>today()->day,'month'=>today()->month,'active'=>true,'gender'=>'female','card_color'=>'blue']);
     }

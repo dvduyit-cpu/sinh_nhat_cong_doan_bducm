@@ -5,9 +5,24 @@ use App\Services\GmailSettings;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
 
 class GmailSettingsController extends Controller
 {
+    public function sendTest(Request $request, GmailSettings $settings) {
+        $data = $request->validate(['recipient' => 'required|email:rfc|max:254']);
+        if (!$settings->configured()) {
+            return redirect()->route('admin.email')->with('warning', 'Vui lòng lưu cấu hình Gmail trước khi gửi thử.');
+        }
+        try {
+            $settings->apply();
+            Mail::purge('smtp');
+            Mail::to($data['recipient'])->send(new \App\Mail\TestEmail());
+        } catch (\Throwable $e) {
+            return redirect()->route('admin.email')->with('warning', 'Chưa gửi được email thử. Kiểm tra địa chỉ Gmail, mật khẩu ứng dụng và kết nối SMTP của máy chủ.');
+        }
+        return redirect()->route('admin.email')->with('success', 'Đã gửi email thử đến '.$data['recipient'].'. Vui lòng kiểm tra hộp thư đến và thư rác.');
+    }
     public function edit(GmailSettings $settings) {
         $saved=$settings->get();
         return view('gmail-settings',['gmailAddress'=>$saved['address']??'','gmailName'=>$saved['name']??'Góc kỷ niệm','gmailConfigured'=>$settings->configured()]);

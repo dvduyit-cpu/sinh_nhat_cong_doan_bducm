@@ -10,6 +10,77 @@ use Tests\TestCase;
 class DesignSettingsTest extends TestCase
 {
     use RefreshDatabase;
+    public function test_music_upload_preservation_and_removal(): void
+    {
+        $data = SiteSettings::defaults();
+        foreach (['music_file','logo','union_logo','hero_image','memory_image_1','memory_image_2'] as $key) unset($data[$key]);
+        $samples = str_repeat(chr(128), 800);
+        $wav = 'RIFF'.pack('V',36+strlen($samples)).'WAVEfmt '.pack('VvvVVvv',16,1,1,8000,8000,1,8).'data'.pack('V',strlen($samples)).$samples;
+        $data['music_file'] = UploadedFile::fake()->createWithContent('birthday.wav',$wav);
+        $this->put('/admin/design',$data)->assertRedirect('/admin');
+        $path = null;
+        try {
+            $this->withSession(['admin'=>true])->put('/admin/design',$data)->assertSessionHasNoErrors();
+            $path = SiteSettings::get()['music_file'];
+            $this->assertStringStartsWith('uploads/music/', $path);
+            $this->assertFileExists(public_path($path));
+            $this->get('/admin/design')->assertOk()->assertSee(asset($path),false);
+            $this->get('/')->assertOk()->assertDontSee('data-music-src');
+            unset($data['music_file']);
+            $this->put('/admin/design',$data)->assertSessionHasNoErrors();
+            $this->assertSame($path,SiteSettings::get()['music_file']);
+            $data['remove_music_file'] = 1;
+            $this->put('/admin/design',$data)->assertSessionHasNoErrors();
+            $this->assertSame('',SiteSettings::get()['music_file']);
+        } finally { if ($path) @unlink(public_path($path)); }
+    }
+
+    public function test_music_upload_rejects_executable_content(): void
+    {
+        $data = SiteSettings::defaults();
+        foreach (['music_file','logo','union_logo','hero_image','memory_image_1','memory_image_2'] as $key) unset($data[$key]);
+        $temporary = tempnam(storage_path('framework'), 'music-test-');
+        try {
+            file_put_contents($temporary, '<?php echo "test";');
+            $data['music_file'] = new UploadedFile($temporary, 'music.mp3', null, null, true);
+            $this->withSession(['admin'=>true])->put('/admin/design',$data)->assertSessionHasErrors('music_file');
+            $this->assertSame('',SiteSettings::get()['music_file']);
+        } finally { @unlink($temporary); }
+    }
+    public function test_music_volume_can_be_muted_and_is_validated(): void
+    {
+        $data = SiteSettings::defaults();
+        foreach (['logo','union_logo','hero_image','memory_image_1','memory_image_2'] as $key) unset($data[$key]);
+        $data['music_volume'] = 0;
+        $this->withSession(['admin'=>true])->put('/admin/design', $data)->assertSessionHasNoErrors();
+        $this->assertSame(0, SiteSettings::get()['music_volume']);
+        $this->get('/')->assertOk()->assertSee('data-music-volume="0"', false);
+        $data['music_volume'] = 85;
+        $this->put('/admin/design', $data)->assertSessionHasNoErrors();
+        $this->assertSame(85, SiteSettings::get()['music_volume']);
+        $data['music_volume'] = 101;
+        $this->put('/admin/design', $data)->assertSessionHasErrors('music_volume');
+        $this->assertSame(85, SiteSettings::get()['music_volume']);
+    }
+
+    public function test_hero_typography_is_saved_and_applied_to_public_page(): void
+    {
+        $data = SiteSettings::defaults();
+        foreach (['logo','union_logo','hero_image','memory_image_1','memory_image_2'] as $key) unset($data[$key]);
+        $data += ['hero_heading_font' => 'montserrat', 'hero_heading_size' => 60, 'hero_heading_mobile_size' => 32,
+            'hero_heading_weight' => 600, 'hero_heading_style' => 'normal', 'hero_birthday_font' => 'golden'];
+        $this->withSession(['admin' => true])->put('/admin/design', $data)->assertSessionHasNoErrors();
+        $this->assertSame('montserrat', SiteSettings::get()['hero_heading_font']);
+        $this->assertSame(60, SiteSettings::get()['hero_heading_size']);
+        $this->get('/')->assertOk()->assertSee('--hero-heading-size: 60px', false)
+            ->assertSee('--hero-heading-mobile-size: 32px', false)->assertSee('hero-typography.css');
+        $this->get('/admin/design')->assertOk()->assertSee('hero_heading_font')->assertSee('hero-preview-device');
+        $data['hero_heading_font'] = 'untrusted; color:red';
+        $data['hero_heading_size'] = 999;
+        $data['hero_heading_style'] = 'invalid';
+        $this->put('/admin/design', $data)->assertSessionHasErrors(['hero_heading_font', 'hero_heading_size', 'hero_heading_style']);
+        $this->assertSame(60, SiteSettings::get()['hero_heading_size']);
+    }
 
     public function test_design_requires_admin_and_persists_public_customization(): void
     {

@@ -18,7 +18,7 @@ class BirthdayFlowTest extends TestCase {
     private function event(string $id): BirthdayEvent { app(Birthdays::class)->sync(); return BirthdayEvent::findOrFail($id.'-2026'); }
     public function test_only_current_active_birthdays_are_public_and_events_are_unique(): void {
         $this->member('birthday-today'); $this->member('birthday-tomorrow',['day'=>27]); $this->member('hidden-birthday',['active'=>false]);
-        $this->get('/')->assertOk()->assertSee('birthday-today')->assertSee('theme-rose')->assertDontSee('birthday-tomorrow')->assertDontSee('hidden-birthday')->assertDontSee('<header>',false)->assertSee('union-menu',false)->assertDontSee('party-heading');
+        $this->get('/')->assertOk()->assertSee('birthday-today')->assertSee('theme-rose')->assertDontSee('birthday-tomorrow')->assertDontSee('hidden-birthday')->assertDontSee('<header>',false)->assertDontSee('union-menu',false)->assertDontSee('party-heading');
         $this->get('/')->assertOk(); $this->assertDatabaseCount('events',1);
         $this->get('/')->assertSee('wish-lounge')->assertDontSee('class="wish-feed"',false);
     }

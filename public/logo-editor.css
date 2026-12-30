@@ -1,0 +1,8 @@
+#logo-editor{width:min(540px,calc(100% - 24px));max-height:90vh;overflow:auto;border:1px solid #d9e4f5;border-radius:20px;padding:24px;color:#172d55}
+#logo-editor::backdrop{background:#172d5580}
+#logo-editor canvas{display:block;width:min(100%,320px);height:auto;margin:16px auto;touch-action:none;cursor:move;border:1px solid #bbcde5;background-color:#fff;background-image:conic-gradient(#edf1f6 25%,transparent 0 50%,#edf1f6 0 75%,transparent 0);background-size:20px 20px}
+#logo-editor label{display:grid;gap:6px;margin:12px 0}
+#logo-editor input[type=range]{width:100%}
+.logo-editor-actions{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
+#logo-editor small,.design-upload [data-logo-status]{display:block;margin-top:8px}
+#logo-editor [role=alert]{color:#b42318}

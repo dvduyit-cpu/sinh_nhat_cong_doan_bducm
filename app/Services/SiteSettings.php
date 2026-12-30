@@ -3,6 +3,26 @@ namespace App\Services;
 use Illuminate\Support\Facades\DB;
 class SiteSettings
 {
+    public const HERO_FONTS = [
+        'playfair' => "'Playfair Display', serif",
+        'golden' => "'Golden Hopes', cursive",
+        'montserrat' => "'Montserrat', sans-serif",
+        'vietnam' => "'Be Vietnam Pro', sans-serif",
+        'serif' => 'Georgia, serif',
+        'arial' => 'Arial, sans-serif',
+        'system' => 'system-ui, sans-serif',
+    ];
+
+    public static function heroDefaults(): array
+    {
+        $defaults = [];
+        foreach (['heading' => ['playfair', 64, 38, 700, 'italic'], 'birthday' => ['golden', 112, 72, 400, 'normal'], 'description' => ['montserrat', 16, 14, 400, 'normal']] as $part => $values) {
+            foreach (['font', 'size', 'mobile_size', 'weight', 'style'] as $index => $property) {
+                $defaults['hero_'.$part.'_'.$property] = $values[$index];
+            }
+        }
+        return $defaults;
+    }
     public const FONTS = ['vietnam' => "'Be Vietnam Pro', sans-serif", 'serif' => "Georgia, 'Times New Roman', serif", 'arial' => 'Arial, sans-serif', 'system' => 'system-ui, sans-serif'];
     public static function texts(): array
     {
@@ -76,11 +96,14 @@ class SiteSettings
     }
     public static function defaults(): array
     {
-        return array_merge(self::texts(), ['site_name'=>'Công đoàn Phân hiệu','font'=>'vietnam','primary'=>'#0455b6','accent'=>'#ed3159','background'=>'#f8f7ff','surface'=>'#ffffff','text_color'=>'#172d55','spacing'=>24,'radius'=>18,'font_size'=>14,'logo'=>'','hero_image'=>'','memory_image_1'=>'','memory_image_2'=>'','show_sidebar'=>true,'show_games'=>true,'show_memories'=>true,'show_greeting'=>true]);
+        return array_merge(self::texts(), ['site_name'=>'BAN CHẤP HÀNH CÔNG ĐOÀN CƠ SỞ PHÂN HIỆU TRƯỜNG ĐẠI HỌC BÌNH DƯƠNG TẠI CÀ MAU','font'=>'vietnam','music_volume'=>27,'music_file'=>'','primary'=>'#0455b6','accent'=>'#ed3159','background'=>'#f8f7ff','surface'=>'#ffffff','text_color'=>'#172d55','spacing'=>24,'radius'=>18,'font_size'=>14,'logo'=>'','union_logo'=>'','hero_image'=>'','memory_image_1'=>'','memory_image_2'=>'','show_sidebar'=>true,'show_games'=>true,'show_memories'=>true,'show_greeting'=>true]);
     }
     public static function get(): array
     {
         $saved = json_decode(DB::table('settings')->where('name','site_design')->value('value') ?? '{}', true);
-        return array_replace(self::defaults(), is_array($saved) ? $saved : []);
+        if (is_array($saved) && in_array($saved['site_name'] ?? '', ['Công đoàn Phân hiệu', 'BAN CHẤP HÀNH CĐCS PHÂN HIỆU TRƯỜNG ĐẠI HỌC BÌNH DƯƠNG TẠI CÀ MAU'], true)) {
+            unset($saved['site_name']);
+        }
+        return array_replace(self::heroDefaults(), self::defaults(), is_array($saved) ? $saved : []);
     }
 }

@@ -73,7 +73,7 @@
   const playlist=document.createElement('select');playlist.className='music-playlist';playlist.setAttribute('aria-label','Chọn bản nhạc sinh nhật');
   for(const [index,name] of (window.BirthdayMusic?.tracks||[]).entries()){const option=document.createElement('option');option.value=index;option.textContent=name;playlist.append(option);}
   next.after(playlist);
-  const volume=document.createElement('input');volume.type='range';volume.min='0';volume.max='100';volume.value='70';volume.className='music-volume';volume.setAttribute('aria-label','Âm lượng nhạc');playlist.after(volume);
+  const volume=document.createElement('input');volume.type='range';volume.min='0';volume.max='100';volume.value=String(Math.min(100,Math.max(0,Number(document.body.dataset.musicVolume??27))));volume.className='music-volume';volume.setAttribute('aria-label','Âm lượng nhạc');playlist.after(volume);
   volume.addEventListener('input',()=>{if(player)player.master.gain.setTargetAtTime(Number(volume.value)/100*.48,audio.currentTime,.05);});
   playlist.addEventListener('change',()=>{if(player)player.select(Number(playlist.value));else button.click();});
   button.addEventListener('click',async()=>{

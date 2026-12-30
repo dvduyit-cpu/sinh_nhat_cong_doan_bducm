@@ -7,7 +7,7 @@ class Member extends Model {
     public $incrementing=false;
     protected $keyType='string';
     protected $guarded=[];
-    protected function casts(): array { return ['day'=>'integer','month'=>'integer','active'=>'boolean']; }
+    protected function casts(): array { return ['birth_year'=>'integer','day'=>'integer','month'=>'integer','active'=>'boolean']; }
     public function birthday(int $year): string {
         $day=$this->day;
         if ($this->month===2 && $day===29 && !checkdate(2,29,$year)) $day=28;

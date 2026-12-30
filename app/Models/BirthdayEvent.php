@@ -9,6 +9,11 @@ class BirthdayEvent extends Model {
     public $incrementing=false;
     protected $keyType='string';
     protected $guarded=[];
+    public function remainingGiftSpins(): int {
+        if (!$this->availableForKeepsake()) return 0;
+        $claimed = \Illuminate\Support\Facades\DB::table('gift_draws')->where('event', $this->id)->whereNotNull('prize')->exists();
+        return (int) $this->bonus_spins + ($this->visibleToday() && !$claimed ? 1 : 0);
+    }
     public function person(): BelongsTo { return $this->belongsTo(Member::class,'member')->withTrashed(); }
     public function wishes(): HasMany { return $this->hasMany(Wish::class,'event')->orderBy('sequence'); }
     public function visibleToday(): bool {

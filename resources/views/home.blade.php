@@ -2,9 +2,9 @@
 @section('title', $site['site_name'] . ' | Sinh nhật')
 @section('celebrating', $events->isNotEmpty() ? '1' : '0')
 @push('styles')
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Montserrat:wght@400;500;600&family=Playfair+Display:wght@600;700&display=swap">
+    <link rel="stylesheet" href="{{ asset('fonts/hero-fonts.css') }}?v=1">
     <link rel="stylesheet" href="{{ asset('reference.css') }}?v=2">
-<link rel="stylesheet" href="{{ asset('one-page.css') }}?v=2">@endpush
+<link rel="stylesheet" href="{{ asset('one-page.css') }}?v=5">@endpush
 @push('scripts')
     <script src="{{ asset('reference.js') }}?v=4" defer></script>
 <script src="{{ asset('one-page.js') }}?v=4" defer></script>@endpush
@@ -13,19 +13,11 @@
 @php($quickWishes = [$site['quick_1'], $site['quick_2'], $site['quick_3']])
 <div class="birthday-layout without-sidebar one-page">
     <div class="birthday-main">
-        <header class="union-header"><a href="{{ route('home') }}" class="union-brand">@if($site['logo'])<img
-        class="site-logo" src="{{ asset($site['logo']) }}" alt="Logo">@else<span>♧</span>@endif
-                {{ $site['site_name'] }}</a>
-            <nav class="union-links" aria-label="Điều hướng chính"><a href="#birthdays">Sinh nhật</a><a
-                    href="#send-wish">Lời chúc</a><a href="#birthdays">Quà trong thiệp</a></nav>
-            <details class="union-menu">
-                <summary aria-label="Mở menu">☰</summary>
-                <nav><a href="#birthdays">{{ $site['copy_1'] }}</a><a href="#send-wish">{{ $site['extra_1'] }}</a><a
-                        href="#memories">{{ $site['copy_2'] }}</a><a
-                        href="{{ route('admin') }}">{{ $site['extra_2'] }}</a></nav>
-            </details>
-        </header>
-        <section class="union-banner">@if($site['logo'])<img src="{{ asset($site['logo']) }}" alt="Logo Công đoàn">@else<span class="banner-monogram">BĐU</span>@endif<div><strong>CÔNG ĐOÀN PHÂN HIỆU</strong><h2>Góc sinh nhật yêu thương</h2><p>Trao lời chúc – Gửi yêu thương – Gắn kết đồng nghiệp</p></div><span class="banner-gift" aria-hidden="true">🎁</span></section>
+        <section class="union-banner">
+            @if($site['union_logo'])<img src="{{ asset($site['union_logo']) }}" alt="Logo Công đoàn">@endif
+            @if($site['logo'])<img src="{{ asset($site['logo']) }}" alt="Logo Phân hiệu">@else<span class="banner-monogram">BĐU</span>@endif
+            <div><strong>{{ $site['site_name'] }}</strong><h2>Góc sinh nhật yêu thương</h2><p>Trao lời chúc – Gửi yêu thương – Gắn kết đồng nghiệp</p></div><span class="banner-gift" aria-hidden="true">🎁</span>
+        </section>
         <section class="birthday-hero">
             <div><span class="hero-eyebrow">{{ $site['hero_eyebrow'] }} · {{ today()->format('d / m / Y') }}</span>
                 <h1>{{ $site['extra_3'] }}<br><em>{{ $site['copy_3'] }}</em></h1>

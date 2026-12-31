@@ -8,6 +8,7 @@ Route::get('/wishes/today',[Birthday::class,'publicWishes'])->name('wishes.publi
 Route::post('/wishes',[Birthday::class,'homeWish'])->middleware('throttle:6,1')->name('wishes.home');
 Route::get('/events/{event}',[Birthday::class,'show'])->name('events.show');
 Route::get('/events/{event}/memories',[Birthday::class,'memories'])->name('events.memories');
+Route::get('/events/{event}/keepsake',[Birthday::class,'printKeepsake'])->name('events.keepsake');
 Route::post('/events/{event}/card/unlock',[\App\Http\Controllers\GiftController::class,'unlock'])->middleware('throttle:10,1')->name('card.unlock');
 Route::post('/events/{event}/card/code',[\App\Http\Controllers\GiftController::class,'cardCode'])->middleware('throttle:5,1')->name('card.code');
 Route::post('/events/{event}/gift/code',[\App\Http\Controllers\GiftController::class,'code'])->middleware('throttle:5,1')->name('gift.code');
@@ -23,6 +24,10 @@ Route::middleware(EnsureBirthdayAdmin::class)->group(function(){
     Route::post('/admin/spins/{event}', [\App\Http\Controllers\GiftManagementController::class, 'grant'])->name('admin.spins.grant');
     Route::patch('/admin/gift-awards/{award}/collected', [\App\Http\Controllers\GiftManagementController::class, 'collect'])->whereNumber('award')->name('admin.gifts.collected');
     Route::get('/admin/email',[\App\Http\Controllers\GmailSettingsController::class,'edit'])->name('admin.email');
+    Route::get('/admin/birthday-mail',[\App\Http\Controllers\BirthdayMailSettingsController::class,'edit'])->name('admin.birthday-mail');
+    Route::put('/admin/birthday-mail',[\App\Http\Controllers\BirthdayMailSettingsController::class,'update'])->name('admin.birthday-mail.update');
+    Route::post('/admin/birthday-mail/test',[\App\Http\Controllers\BirthdayMailSettingsController::class,'sendTest'])->middleware('throttle:3,1')->name('admin.birthday-mail.test');
+    Route::get('/admin/birthday-mail/preview/{kind}',[\App\Http\Controllers\BirthdayMailSettingsController::class,'preview'])->name('admin.birthday-mail.preview');
     Route::put('/admin/email',[\App\Http\Controllers\GmailSettingsController::class,'update'])->name('admin.email.update');
     Route::post('/admin/email/test',[\App\Http\Controllers\GmailSettingsController::class,'sendTest'])->middleware('throttle:3,1')->name('admin.email.test');
     Route::get('/admin/design',[\App\Http\Controllers\DesignController::class,'edit'])->name('admin.design');
@@ -30,6 +35,7 @@ Route::middleware(EnsureBirthdayAdmin::class)->group(function(){
     Route::get('/templates',[Birthday::class,'templates'])->name('templates');
     Route::post('/admin/logout',[Birthday::class,'logout'])->name('admin.logout');
     Route::post('/admin/members',[Birthday::class,'member'])->name('members.store');
+    Route::delete('/admin/members',[Birthday::class,'destroyMembers'])->name('members.bulk-destroy');
     Route::put('/admin/members/{member}',[Birthday::class,'member'])->name('members.update');
     Route::delete('/admin/members/{member}',[Birthday::class,'destroyMember'])->name('members.destroy');
     Route::delete('/admin/wishes/{wish}',[Birthday::class,'destroyWish'])->name('wishes.destroy');

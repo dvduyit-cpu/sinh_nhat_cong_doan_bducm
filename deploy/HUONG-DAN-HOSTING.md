@@ -72,6 +72,35 @@ Thêm cron chạy mỗi phút trên hosting (thay đường dẫn PHP và dự �
 * * * * * cd /duong-dan/sinh-nhat && /usr/bin/php artisan schedule:run >> /duong-dan/sinh-nhat/storage/logs/scheduler.log 2>&1
 ```
 
-Lịch gửi chạy lúc **07:00 giờ Việt Nam** mỗi ngày. Chỉ nhân sự đang hoạt động, có email hợp lệ và sinh nhật hôm nay được nhận thư. Ngày không có sinh nhật sẽ không gửi. Email đã gửi thành công được ghi nhận để tránh gửi lại khi chạy lại lệnh; lỗi SMTP được giữ lại để có thể thử lại. Nếu máy chủ dừng ngay sau khi SMTP nhận thư nhưng trước khi ghi nhận, lần thử lại có thể gửi trùng.
+Lịch gửi chạy lúc **07:00 giờ Việt Nam** mỗi ngày, gồm hai loại thư:
 
-Kiểm tra lịch bằng `php artisan schedule:list`. Lệnh `php artisan birthdays:send-greetings` gửi thực tế cho sinh nhật hôm nay, chỉ chạy thủ công khi muốn gửi hoặc thử lại sau lỗi. Cần đặt `APP_URL` đúng tên miền để liên kết thiệp trong email hoạt động.
+- Thiệp chúc mừng gửi riêng người sinh nhật hôm nay, kèm link mở thiệp cá nhân.
+- Thông báo liệt kê sinh nhật hôm nay gửi riêng từng thành viên đang hoạt động, kèm link vào gửi lời chúc. Email trùng giữa các hồ sơ chỉ nhận một thông báo/ngày.
+
+Chỉ thành viên đang hoạt động, chưa bị xóa và có email hợp lệ nhận thư. Ngày không có sinh nhật sẽ không gửi. Vào **Admin → Email sinh nhật tự động** (`/admin/birthday-mail`) để bật/tắt từng loại, sửa tiêu đề, nội dung, chữ ký, màu thiệp, nhãn nút và xem trước. Các biến: `{name}`, `{date}`; thông báo có thêm `{birthdays}`. Cài đặt lưu trong database của hosting, không được đồng bộ chỉ bằng đẩy commit.
+
+Nhập **Địa chỉ website công khai** đúng cả thư mục con, ví dụ `http://103.124.95.145/~nhconvrx/public`, để link email hoạt động. Nếu chưa lưu mục này, hệ thống dùng `APP_URL`.
+
+Email đã gửi thành công được ghi nhận để tránh gửi lại khi chạy lại lệnh; lỗi SMTP được giữ lại để có thể thử lại. Một địa chỉ gửi lỗi không ngăn thử gửi đến các địa chỉ còn lại. Nếu máy chủ dừng ngay sau khi SMTP nhận thư nhưng trước khi ghi nhận, lần thử lại có thể gửi trùng. Đảm bảo hạn mức SMTP đủ cho tổng số thành viên và kiểm tra nhật ký scheduler sau lần gửi đầu.
+
+Kiểm tra lịch bằng `php artisan schedule:list`. Lệnh `php artisan birthdays:send-greetings` gửi thực tế cả hai loại đang bật, chỉ chạy thủ công khi muốn gửi hoặc thử lại sau lỗi. Xem trước mẫu trong admin không gửi email.
+
+## Lưu PDF lời chúc cá nhân
+
+Mở thiệp cá nhân và nhập mã qua email → chọn **In / Lưu lời chúc của bạn thành PDF** → **In / Lưu PDF**, chọn đích **Lưu dưới dạng PDF**. Bản in lấy toàn bộ lời chúc đã duyệt thuộc đúng người nhận và kỳ sinh nhật đang xem, bao gồm người gửi và ngày giờ; không lấy lời chúc người khác. Khung lưu PDF chung trên trang chủ đã được bỏ. Có thể trở lại từng năm trong thiệp để lưu riêng từng kỳ; đường dẫn xuất cũng yêu cầu phiên đã mở thiệp của chính người đó.
+
+## Nhập thành viên từ Excel
+
+Sau khi cập nhật mã nguồn, chạy `composer install --no-dev --optimize-autoloader` để cài thư viện Excel theo `composer.lock`. PHP cần có `zip`, `gd`, `mbstring`, `fileinfo`, `dom`, `xml`, `xmlreader`, `xmlwriter`; đặt `upload_max_filesize` ít nhất `5M`, `post_max_size` lớn hơn `5M`. Sau đó chạy `php artisan view:clear`.
+
+Vào **Admin → Nhập danh sách**, tải `mau-thanh-vien.xlsx`, thay hai dòng minh họa bằng dữ liệu thật và tải lại. Hỗ trợ `.xlsx`, `.xls`, CSV UTF-8; tối đa 5 MB và 5.000 người. Excel chỉ đọc trang tính đầu tiên. Dòng tiêu đề hỗ trợ Họ tên, Đơn vị, Ngày, Tháng, Năm sinh, Email, Giới tính; có thể dùng cột Ngày sinh dạng dd/mm/yyyy hoặc ô ngày tháng Excel thay cho ngày/tháng/năm tách riêng. Đơn vị, Năm sinh, Email, Giới tính có thể để trống. Nếu dùng công thức, hãy sao chép và dán giá trị trước khi nhập.
+
+Tệp được kiểm tra toàn bộ trước khi thêm. Lỗi hiển thị đúng dòng; không thêm một phần tệp. Dòng trùng họ tên, đơn vị, ngày và tháng sinh được bỏ qua, giữ nguyên thông tin đã lưu. Email được nhập để phục vụ gửi thư tự động nhưng thao tác nhập không tự gửi email. Tệp mẫu có thể tái tạo bằng `php scripts/build-member-template.php`.
+
+## Tạo 3 người sinh nhật mẫu trong ngày chạy lệnh
+
+```sh
+php artisan db:seed --class=BirthdayTodayDemoSeeder --force
+```
+
+Lệnh thêm Nguyễn An (Mẫu), Trần Bình (Mẫu), Lê Chi (Mẫu) với ngày sinh là ngày chạy lệnh theo giờ Việt Nam. Chạy lại cùng ngày không tạo trùng và không khôi phục người đã xóa; dữ liệu người thật được giữ nguyên. Email mẫu để trống nên không gửi thư. Muốn mở thiệp của người mẫu, sửa email trong Admin → Thành viên thành email bạn kiểm soát. Xóa người mẫu trong admin sau khi thử xong. Không cần chạy lệnh gửi email toàn bộ để thử mẫu thư; dùng ô gửi thử trong Admin → Email sinh nhật tự động, chọn Cả hai.

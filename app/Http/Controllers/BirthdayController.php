@@ -38,6 +38,14 @@ class BirthdayController extends Controller {
         $wishes=$event->wishes()->where('status','approved')->orderByDesc('time')->get();
         return response()->json(['html'=>view('partials.keepsake-wishes',compact('wishes'))->render(),'count'=>$wishes->count()])->header('Cache-Control','no-store');
     }
+    public function printKeepsake(Request $request, BirthdayEvent $event) {
+        $event->load('person');
+        abort_unless($event->availableForKeepsake(), 404);
+        abort_unless($event->keepsakeUnlocked($request), 403);
+        $wishes = $event->wishes()->where('status', 'approved')->orderByDesc('time')->get();
+        return response()->view('keepsake-print', compact('event', 'wishes'))
+            ->header('Cache-Control', 'private, no-store');
+    }
     public function wish(Request $request, BirthdayEvent $event) {
         $data=$request->validate(['sender'=>'required|string|max:100','message'=>'required|string|max:1000'],[
             'sender.required'=>'Bạn cho mình biết tên nhé.',
@@ -117,6 +125,23 @@ class BirthdayController extends Controller {
         $wish->update($data);
         return redirect()->to(route('admin',['section'=>'wishes']))->with('success','Đã cập nhật lời chúc.');
     }
+    public function destroyMembers(Request $request) {
+        $data = $request->validate([
+            'member_ids' => 'required|array|min:1|max:100',
+            'member_ids.*' => 'required|string|distinct|exists:members,id,deleted_at,NULL',
+        ]);
+        $count = DB::transaction(function () use ($data) {
+            DB::table('settings')->where('name','password')->lockForUpdate()->first();
+            $members = Member::whereKey($data['member_ids'])->lockForUpdate()->get();
+            foreach ($members as $member) {
+                $member->update(['active' => false]);
+                $member->delete();
+            }
+            return $members->count();
+        });
+        return redirect()->route('admin', ['section' => 'members'])
+            ->with('success', "Đã xóa {$count} thành viên. Lịch sử sinh nhật và kết quả quà được giữ lại.");
+    }
     public function destroyMember(Member $member) {
         DB::transaction(function()use($member){
             DB::table('settings')->where('name','password')->lockForUpdate()->first();
@@ -139,23 +164,23 @@ class BirthdayController extends Controller {
         $events=BirthdayEvent::with('person')->orderByDesc('date')->get();
         return view('archive',compact('events'));
     }
-    public function import(Request $request, Birthdays $birthdays) {
-        $request->validate(['csv'=>'required|file|max:1024']);
-        $handle=fopen($request->file('csv')->getRealPath(),'r'); $rows=[];
-        try {
-            fgetcsv($handle,0,',','"','');
-            while(($row=fgetcsv($handle,0,',','"',''))!==false) {
-                if ($row===[null]) continue;
-                if(count($row)<4||!trim($row[0])||mb_strlen(trim($row[0]))>100||mb_strlen(trim($row[1]))>150||!checkdate((int)$row[3],(int)$row[2],2000)) throw ValidationException::withMessages(['csv'=>'CSV không hợp lệ ở dòng '.(count($rows)+2)]);
-                $rows[]=['name'=>trim($row[0]),'unit'=>trim($row[1]),'day'=>(int)$row[2],'month'=>(int)$row[3]];
-                if(count($rows)>5000) throw ValidationException::withMessages(['csv'=>'Tối đa 5000 thành viên mỗi lần nhập.']);
-            }
-        } finally { fclose($handle); }
-        DB::transaction(function()use($rows,$birthdays){
+    public function import(Request $request, Birthdays $birthdays, \App\Services\MemberSpreadsheetImport $importer) {
+        $field = $request->hasFile('file') ? 'file' : 'csv';
+        $request->validate([$field => 'required|file|max:5120|extensions:xlsx,xls,csv']);
+        $rows = $importer->read($request->file($field), $field);
+        $created = DB::transaction(function () use ($rows, $birthdays) {
             DB::table('settings')->where('name','password')->lockForUpdate()->first();
-            foreach($rows as $row) Member::firstOrCreate($row,['id'=>Str::random(20),'active'=>true,'gender'=>'unspecified','card_color'=>'blue']);
+            $created = 0;
+            foreach ($rows as $row) {
+                $identity = array_intersect_key($row, array_flip(['name', 'unit', 'day', 'month']));
+                $member = Member::firstOrCreate($identity, $row + ['id' => Str::random(20), 'active' => true, 'card_color' => 'blue']);
+                if ($member->wasRecentlyCreated) $created++;
+            }
             $birthdays->sync();
+            return $created;
         });
-        return redirect()->route('admin')->with('success','Đã nhập danh sách. Chọn giới tính và màu thiệp cho từng thành viên.');
+        $skipped = count($rows) - $created;
+        return redirect()->route('admin', ['section' => 'members'])
+            ->with('success', "Đã thêm {$created} thành viên, bỏ qua {$skipped} dòng trùng họ tên, đơn vị, ngày và tháng sinh.");
     }
 }

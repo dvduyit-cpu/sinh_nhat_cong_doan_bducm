@@ -1,7 +1,7 @@
 @extends('layout')
 @section('celebrating', $unlocked ? '1' : '0')
 @section('title','Góc kỷ niệm của '.$event->name.' | '.$site['site_name'])
-@push('styles')<link rel="stylesheet" href="{{ asset('personal-page.css') }}?v=7"><link rel="stylesheet" href="{{ asset('gift-popup.css') }}?v=2">@endpush
+@push('styles')<link rel="stylesheet" href="{{ asset('personal-page.css') }}?v=8"><link rel="stylesheet" href="{{ asset('gift-popup.css') }}?v=2">@endpush
 @push('scripts')<script src="{{ asset('personal-page.js') }}?v=5" defer></script>@endpush
 @section('content')
 <div class="personal-page" data-personal-page data-unlocked="{{ $unlocked ? '1' : '0' }}">
@@ -29,6 +29,7 @@
                 <span class="personal-eyebrow">GỬI BẠN NGÀN YÊU THƯƠNG</span><h2 id="personal-wishes-title">Những lời chúc dành cho bạn</h2>
                 <nav class="keepsake-years" aria-label="Kỷ niệm theo năm">@foreach($keepsakes as $memory)<a href="{{ route('events.show',$memory) }}" @if($memory->id===$event->id) aria-current="page" @endif><strong>{{ \Carbon\Carbon::parse($memory->date)->format('Y') }}</strong><span>{{ \Carbon\Carbon::parse($memory->date)->format('d / m') }} · {{ $memory->wishes_count }} lời chúc</span></a>@endforeach</nav>
                 <p class="personal-wish-total"><span class="card-wish-count">{{ $wishes->count() }}</span> lời chúc · Mỗi lời là một niềm vui</p>
+                <a class="personal-secondary keepsake-export" href="{{ route('events.keepsake',$event) }}" target="_blank" rel="noopener">↓ In / Lưu lời chúc của bạn thành PDF</a>
                 <div class="personal-feed" data-keepsake-url="{{ route('events.memories',$event) }}">@include('partials.keepsake-wishes',['wishes'=>$wishes])</div><p class="feed-status" role="status"></p>
                 <p class="keepsake-note">Lời chúc được lưu cùng ngày gửi và người gửi. Bạn có thể quay lại đường dẫn này để xem những kỷ niệm cũ.</p>
             </section>

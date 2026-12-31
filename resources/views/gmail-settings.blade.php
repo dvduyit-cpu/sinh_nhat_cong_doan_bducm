@@ -1,7 +1,7 @@
 @extends('layout')
 @section('title','Cấu hình Gmail | '.$site['site_name'])
 @section('content')
-<section class="panel narrow"><h1>Gmail gửi mã quay quà</h1><p>Đăng ký Gmail gửi thư của bạn. Người sinh nhật sẽ nhận mã vào email trong hồ sơ thành viên.</p>
+<section class="panel narrow"><h1>Gmail gửi thư</h1><p>Tài khoản gửi mã mở thiệp, kết quả quà và các email sinh nhật tự động lúc 7h.</p>
 <p>{{ $gmailConfigured?'Đã lưu cấu hình. Bạn có thể gửi email thử bên dưới.':'Chưa cấu hình Gmail.' }}</p>
 <form method="post" action="{{ route('admin.email.update') }}">@csrf @method('PUT')
 <label>Địa chỉ Gmail gửi thư<input type="email" name="address" value="{{ old('address',$gmailAddress) }}" required maxlength="254" autocomplete="email"></label>
@@ -10,6 +10,7 @@
 <p>Mật khẩu được mã hóa khi lưu và không hiển thị lại trong biểu mẫu.</p>
 <button type="submit">Lưu Gmail gửi mã</button>
 </form>
+<p><a href="{{ route('admin.birthday-mail') }}">Chỉnh thiệp sinh nhật và thông báo nội bộ lúc 7h →</a></p>
 <hr>
 <h2>Gửi email thử</h2>
 <p>Lưu cấu hình bên trên trước khi gửi thử. Email thử giúp kiểm tra kết nối, không tạo quà hoặc mã nhận quà.</p>

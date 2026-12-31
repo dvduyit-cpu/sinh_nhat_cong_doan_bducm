@@ -33,3 +33,5 @@
 @media(max-width:480px){.personal-page .personal-birthday-date{font-size:13px;letter-spacing:0}}
 
 .personal-page .personal-hero .personal-birthday-date{margin:8px auto 12px}
+
+.personal-page .keepsake-export{display:inline-block;margin:0 0 22px;padding:11px 16px;border:1px solid #d7e4f3;border-radius:10px;background:#f4f8ff;color:#2863a2;text-decoration:none;font-size:12px;line-height:1.8}

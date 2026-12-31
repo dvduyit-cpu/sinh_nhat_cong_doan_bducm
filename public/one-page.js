@@ -43,7 +43,6 @@
     }catch(error){status.textContent=error.message;}
     finally{busy=false;button.disabled=false;}
   };
-  document.querySelector('[data-print-wishes]')?.addEventListener('click',()=>window.print());
   const id=decodeURIComponent(location.hash.slice(1));
   if(id.startsWith('card-'))document.querySelector(`[data-event="${CSS.escape(id.slice(5))}"] [data-open-card]`)?.click();
 })();

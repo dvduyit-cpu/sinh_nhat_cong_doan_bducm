@@ -34,7 +34,10 @@ class BirthdayFlowTest extends TestCase {
         $this->member('person'); $event=$this->event('person');
         $this->post(route('wishes.home'),['event'=>$event->id,'sender'=>'Friend','message'=>'<script>alert(1)</script>'])->assertRedirect(route('events.show',$event).'?open=1');
         $wish=Wish::first(); $this->assertSame('approved',$wish->status);
-        $this->get('/')->assertOk()->assertSee('wish-lounge')->assertSee('&lt;script&gt;alert(1)&lt;/script&gt;',false)->assertDontSee('<script>alert(1)</script>',false)->assertDontSee('home-hero');
+        $this->get('/')->assertOk()->assertSee('wish-lounge')->assertDontSee('home-hero')->assertDontSee('keepsake-frame');
+        $feed = $this->getJson(route('wishes.public'))->assertOk()->json('html');
+        $this->assertStringContainsString('&lt;script&gt;alert(1)&lt;/script&gt;', $feed);
+        $this->assertStringNotContainsString('<script>alert(1)</script>', $feed);
         $this->get(route('events.show',$event))->assertOk()->assertSee('data-personal-unlock',false)->assertDontSee('<script>alert(1)</script>',false);
         $this->getJson(route('wishes.public'))->assertOk()->assertJsonPath('count',1);
         $this->withSession(['admin'=>true])->patch(route('wishes.moderate',$wish),['status'=>'hidden'])->assertRedirect();

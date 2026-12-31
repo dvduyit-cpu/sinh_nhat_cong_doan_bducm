@@ -37,6 +37,6 @@ class GmailSettingsController extends Controller
         if (!empty($data['app_password'])) $saved['password']=Crypt::encryptString($data['app_password']);
         $saved['address']=$data['address'];$saved['name']=$data['name'];
         DB::table('settings')->updateOrInsert(['name'=>'gmail_sender'],['value'=>json_encode($saved,JSON_THROW_ON_ERROR)]);
-        return redirect()->route('admin.email')->with('success','Đã lưu cấu hình Gmail. Chưa gửi email; mã sẽ được gửi khi người sinh nhật yêu cầu.');
+        return redirect()->route('admin.email')->with('success','Đã lưu cấu hình Gmail. Mã được gửi khi có yêu cầu; email sinh nhật tự động theo lịch 7h nếu đã bật và cấu hình cron trên hosting.');
     }
 }

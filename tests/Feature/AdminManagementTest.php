@@ -27,12 +27,39 @@ class AdminManagementTest extends TestCase
     private function person(string $id,string $name): Member {
         return Member::create(['id'=>$id,'name'=>$name,'unit'=>'Đào tạo','email'=>$id.'@example.test','day'=>today()->day,'month'=>today()->month,'active'=>true,'gender'=>'female','card_color'=>'blue']);
     }
+    public function test_bulk_member_delete_requires_admin_and_preserves_unselected_members_and_history(): void {
+        $first = $this->person('bulk-first', 'First');
+        $second = $this->person('bulk-second', 'Second');
+        $this->person('bulk-kept', 'Kept');
+        app(Birthdays::class)->sync();
+        $event = BirthdayEvent::where('member', $first->id)->firstOrFail();
+        $payload = ['member_ids' => [$first->id, $second->id]];
+        $this->delete(route('members.bulk-destroy'), $payload)->assertRedirect('/admin');
+        $this->assertNotSoftDeleted($first);
+        $this->withSession(['admin' => true])->get('/admin?section=members')->assertOk()
+            ->assertSee('data-select-all-members', false)->assertSee('name="member_ids[]"', false);
+        $this->delete(route('members.bulk-destroy'), $payload)->assertRedirect('/admin?section=members');
+        $this->assertSoftDeleted($first);
+        $this->assertSoftDeleted($second);
+        $this->assertDatabaseHas('members', ['id' => 'bulk-kept', 'deleted_at' => null, 'active' => true]);
+        $this->assertDatabaseHas('events', ['id' => $event->id]);
+        $this->assertFalse($first->fresh()->active);
+        $this->withSession(['admin' => false])->get(route('events.show', $event))->assertNotFound();
+    }
+    public function test_bulk_member_delete_rejects_empty_and_invalid_selections_atomically(): void {
+        $person = $this->person('bulk-valid', 'Valid');
+        $this->withSession(['admin' => true])->delete(route('members.bulk-destroy'), [])
+            ->assertSessionHasErrors('member_ids');
+        $this->delete(route('members.bulk-destroy'), ['member_ids' => [$person->id, 'missing']])
+            ->assertSessionHasErrors('member_ids.1');
+        $this->assertNotSoftDeleted($person);
+    }
     public function test_search_filters_members_and_pagination_preserves_query(): void {
         for($i=0;$i<17;$i++)$this->person('member-'.$i,'Nhân sự '.$i);
         $this->person('special','Nguyễn Ánh');
         $this->withSession(['admin'=>true])->get('/admin?section=members&q=Nguy%E1%BB%85n')->assertOk()->assertSee('Nguyễn Ánh')->assertDontSee('Nhân sự 0');
         $this->get('/admin?section=members')->assertOk()->assertSee('members_page=2',false)->assertSee('admin-sidebar')->assertSee('data-dialog-open',false);
-        $this->get('/admin?section=import')->assertOk()->assertSee('Nhập danh sách từ CSV')->assertDontSee('id="member-search"',false);
+        $this->get('/admin?section=import')->assertOk()->assertSee('Nhập thành viên từ Excel')->assertSee('mau-thanh-vien.xlsx')->assertDontSee('id="member-search"',false);
     }
     public function test_member_delete_preserves_history_and_revokes_public_access(): void {
         $person=$this->person('person','Nguyễn An');app(Birthdays::class)->sync();$event=BirthdayEvent::firstOrFail();

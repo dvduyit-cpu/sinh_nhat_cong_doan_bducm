@@ -4,19 +4,18 @@
 @push('styles')
     <link rel="stylesheet" href="{{ asset('fonts/hero-fonts.css') }}?v=1">
     <link rel="stylesheet" href="{{ asset('reference.css') }}?v=2">
-<link rel="stylesheet" href="{{ asset('one-page.css') }}?v=5">@endpush
+<link rel="stylesheet" href="{{ asset('one-page.css') }}?v=6">@endpush
 @push('scripts')
     <script src="{{ asset('reference.js') }}?v=4" defer></script>
-<script src="{{ asset('one-page.js') }}?v=4" defer></script>@endpush
+<script src="{{ asset('one-page.js') }}?v=5" defer></script>@endpush
 @section('content')
-@php($wishes = $events->flatMap->wishes->sortByDesc('sequence'))
 @php($quickWishes = [$site['quick_1'], $site['quick_2'], $site['quick_3']])
 <div class="birthday-layout without-sidebar one-page">
     <div class="birthday-main">
         <section class="union-banner">
             @if($site['union_logo'])<img src="{{ asset($site['union_logo']) }}" alt="Logo Công đoàn">@endif
             @if($site['logo'])<img src="{{ asset($site['logo']) }}" alt="Logo Phân hiệu">@else<span class="banner-monogram">BĐU</span>@endif
-            <div><strong>{{ $site['site_name'] }}</strong><h2>Góc sinh nhật yêu thương</h2><p>Trao lời chúc – Gửi yêu thương – Gắn kết đồng nghiệp</p></div><span class="banner-gift" aria-hidden="true">🎁</span>
+            <div><strong>{{ $site['site_name'] }}</strong><h2>Góc sinh nhật yêu thương</h2><p>Trao lời chúc – Gửi yêu thương – Gắn kết đồng nghiệp</p></div>
         </section>
         <section class="birthday-hero">
             <div><span class="hero-eyebrow">{{ $site['hero_eyebrow'] }} · {{ today()->format('d / m / Y') }}</span>
@@ -53,10 +52,6 @@
                 @if($events->isNotEmpty())
                 <div>@include('partials.wish-form', ['homeForm' => true])</div>@else<p>{{ $site['copy_15'] }}</p>@endif
             </div>
-        </section>
-        <section id="memories" class="reference-section keepsake-frame" data-feed-scope>
-            <div class="section-heading"><span>✧</span><div><h2>Khung lưu lời chúc</h2><p>Gói lại những lời yêu thương, giữ một ngày thật đáng nhớ.</p></div><button type="button" data-print-wishes>In / Lưu PDF</button></div>
-            <div class="keepsake-paper"><span class="hero-eyebrow">CÔNG ĐOÀN PHÂN HIỆU · {{ today()->format('d / m / Y') }}</span><h3>Những lời chúc yêu thương</h3><div class="colleague-wishes" data-feed-url="{{ route('wishes.public') }}">@include('partials.wish-list', ['wishes' => $wishes])</div><span class="feed-status" role="status"></span></div>
         </section>
         @if($site['show_greeting'])
             <section class="union-greeting"><span class="gold-spark">{{ $site['copy_30'] }}</span>

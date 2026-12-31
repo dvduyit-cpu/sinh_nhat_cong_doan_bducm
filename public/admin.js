@@ -1,4 +1,25 @@
 (() => {
+  const memberChecks = [...document.querySelectorAll('[data-member-select]')];
+  const selectAll = document.querySelector('[data-select-all-members]');
+  const deleteSelected = document.querySelector('[data-delete-selected]');
+  const selectionCount = document.querySelector('[data-member-selection-count]');
+  function updateSelection() {
+    const count = memberChecks.filter(input => input.checked).length;
+    if (deleteSelected) deleteSelected.disabled = count === 0;
+    if (selectionCount) selectionCount.textContent = `${count} thành viên đã chọn`;
+    if (selectAll) {
+      selectAll.checked = count > 0 && count === memberChecks.length;
+      selectAll.indeterminate = count > 0 && count < memberChecks.length;
+      selectAll.disabled = memberChecks.length === 0;
+    }
+  }
+  selectAll?.addEventListener('change', () => {
+    memberChecks.forEach(input => { input.checked = selectAll.checked; });
+    updateSelection();
+  });
+  memberChecks.forEach(input => input.addEventListener('change', updateSelection));
+  updateSelection();
+  window.addEventListener('pageshow', updateSelection);
   document.querySelectorAll('.admin-table').forEach(table=>{const headers=[...table.querySelectorAll('thead th')].map(th=>th.textContent);table.querySelectorAll('tbody tr').forEach(row=>row.querySelectorAll('td').forEach((cell,index)=>{if(!cell.hasAttribute('colspan'))cell.dataset.label=headers[index]||'';}));});
   document.querySelectorAll('[data-dialog-open]').forEach(button=>button.addEventListener('click',()=>document.getElementById(button.dataset.dialogOpen)?.showModal()));
   document.querySelectorAll('[data-dialog-close]').forEach(button=>button.addEventListener('click',()=>button.closest('dialog')?.close()));

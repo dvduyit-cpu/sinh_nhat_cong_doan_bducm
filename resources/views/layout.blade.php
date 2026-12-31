@@ -42,8 +42,8 @@
             @endforeach
         }
     </style>@if($adminArea)
-        <link rel="stylesheet" href="{{ asset('admin.css') }}?v=2">
-    <script src="{{ asset('admin.js') }}?v=2" defer></script>@else
+        <link rel="stylesheet" href="{{ asset('admin.css') }}?v=3">
+    <script src="{{ asset('admin.js') }}?v=3" defer></script>@else
     <link rel="stylesheet" href="{{ asset('site-refresh.css') }}?v=2">@endif
     <link rel="stylesheet" href="{{ asset('card-motion.css') }}?v=1">
     <link rel="stylesheet" href="{{ asset('hero-typography.css') }}?v=2">

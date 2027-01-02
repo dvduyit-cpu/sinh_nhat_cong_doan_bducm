@@ -16,11 +16,11 @@
     </header>
     @if(!$unlocked)
         <section class="personal-lock" aria-labelledby="unlock-title">
-            <span class="lock-illustration" aria-hidden="true">💌</span><h2 id="unlock-title">Mở trang kỷ niệm của bạn</h2><p>Nhập mã gửi đến email cá nhân đã đăng ký để xem lời chúc và mở hộp quà.</p>
+            <span class="lock-illustration" aria-hidden="true">💌</span><h2 id="unlock-title">Mở trang kỷ niệm của bạn</h2><p>Email chúc mừng sinh nhật được gửi tự động kèm mã mở thiệp, có hiệu lực 24 giờ. Nhập mã trong email để xem lời chúc và mở hộp quà.</p>
             <form data-personal-unlock data-send-url="{{ route('card.code',$event) }}" action="{{ route('card.unlock',$event) }}">@csrf
-                <button type="button" class="personal-secondary" data-send-code>Gửi mã qua email cá nhân</button>
                 <label for="personal-code">Mã mở thiệp gồm 6 số</label><input id="personal-code" name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" minlength="6" maxlength="6" required placeholder="Nhập mã trong email">
                 <button type="submit">Mở góc kỷ niệm →</button><p role="status" aria-live="polite" data-unlock-status></p>
+                <details><summary>Chưa nhận được email hoặc mã đã hết hạn?</summary><p>Kiểm tra cả thư rác. Chỉ gửi lại nếu cần mã mới; mã mới thay thế mã cũ.</p><button type="button" class="personal-secondary" data-send-code>Gửi lại mã qua email</button></details>
             </form>
         </section>
     @else

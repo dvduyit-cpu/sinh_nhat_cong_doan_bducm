@@ -1,7 +1,7 @@
 @extends('layout')
 @section('title','Email sinh nhật tự động | '.$site['site_name'])
 @section('content')
-<div class="admin-page-heading"><div><p class="admin-kicker">GỬI YÊU THƯƠNG MỖI SÁNG</p><h1>Email sinh nhật tự động</h1><p>Gửi lúc 07:00 theo giờ Việt Nam, chỉ khi có sinh nhật hôm đó.</p></div><a class="button secondary" href="{{ route('admin.email') }}">Cấu hình Gmail gửi thư</a></div>
+<div class="admin-page-heading"><div><p class="admin-kicker">GỬI YÊU THƯƠNG NGÀY SINH NHẬT</p><h1>Email sinh nhật tự động</h1><p>Gửi lúc 07:00 theo giờ Việt Nam, chỉ khi có sinh nhật hôm đó. Thiệp cá nhân kèm sẵn mã mở thiệp có hiệu lực 24 giờ, người nhận không cần bấm gửi mã.</p></div><a class="button secondary" href="{{ route('admin.email') }}">Cấu hình Gmail gửi thư</a></div>
 <section class="panel"><h2>Gửi thử email sinh nhật</h2><p>Nhập email muốn nhận thử và chọn loại thư. Các thư sử dụng mẫu đã lưu; thông báo tổng hợp minh họa 3 người sinh nhật. Bạn không cần thêm người nhận vào danh sách thành viên.</p>
 <form method="post" action="{{ route('admin.birthday-mail.test') }}">@csrf
 <label for="birthday-test-recipient">Email nhận thiệp thử<input id="birthday-test-recipient" type="email" name="recipient" value="{{ old('recipient') }}" placeholder="ban@example.com" maxlength="254" required autocomplete="email"></label>

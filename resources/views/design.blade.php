@@ -32,6 +32,13 @@
                     </div><small>PNG, JPG hoặc WebP · Tối đa 4 MB mỗi ảnh. Logo nên dùng nền trong suốt.</small>
                 </section>
                 <section class="panel">
+                    <h2>Chữ trên thiệp & lời chúc Phân hiệu</h2>
+                    <p>Chỉnh trực tiếp các dòng dưới đây rồi bấm Lưu giao diện & nội dung. Tên người nhận, đơn vị và ngày sinh nhật lấy từ danh sách thành viên.</p>
+                    @foreach(['banner_title' => 'Tiêu đề đầu trang', 'banner_subtitle' => 'Lời giới thiệu đầu trang', 'card_title' => 'Tiêu đề trên thiệp (Happy Birthday)', 'card_letter' => 'Lời nhắn bên trong phong bì', 'card_recipient_label' => 'Nhãn gửi đến', 'card_open_label' => 'Lời mời mở thiệp', 'extra_11' => 'Tiêu đề lời chúc Phân hiệu', 'copy_31' => 'Nội dung lời chúc Phân hiệu'] as $textKey => $textLabel)
+                        <label>{{ $textLabel }}<textarea name="{{ $textKey }}" rows="{{ $textKey === 'copy_31' ? 5 : 2 }}" maxlength="3000" required>{{ old($textKey, $site[$textKey]) }}</textarea></label>
+                    @endforeach
+                </section>
+                <section class="panel">
                     <h2>02 · Phông chữ & màu sắc</h2><label>Phông chữ<select
                             name="font">@foreach(['vietnam' => 'Be Vietnam Pro · Hiện đại', 'serif' => 'Georgia · Thanh lịch', 'arial' => 'Arial · Đơn giản', 'system' => 'Phông hệ thống'] as $key => $label)
                                 <option value="{{ $key }}" @selected(old('font', $site['font']) === $key)>{{ $label }}</option>
@@ -109,7 +116,7 @@
                     <p>Mở từng mục để sửa tiêu đề, lời giới thiệu và nhãn hiển thị. Nội dung được lưu dưới dạng văn bản.</p>
                     <input type="search" id="copy-search" placeholder="Tìm nội dung cần chỉnh…"
                         aria-label="Tìm nội dung">@foreach(\App\Services\SiteSettings::texts() as $key => $default)
-                            @continue(in_array($key, ['hero_eyebrow', 'extra_3', 'copy_3', 'extra_4', 'copy_4']))
+                            @continue(in_array($key, ['hero_eyebrow', 'extra_3', 'copy_3', 'extra_4', 'copy_4', 'banner_title', 'banner_subtitle', 'card_title', 'card_letter', 'card_recipient_label', 'card_open_label', 'extra_11', 'copy_31']))
                             <details class="copy-field">
                                 <summary>{{ \Illuminate\Support\Str::limit($default, 85) }}</summary><label>Nội dung hiển
                                     thị<textarea name="{{ $key }}" rows="{{ mb_strlen($default) > 150 ? 5 : 2 }}" required

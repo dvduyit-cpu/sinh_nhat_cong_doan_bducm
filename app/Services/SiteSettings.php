@@ -27,6 +27,12 @@ class SiteSettings
     public static function texts(): array
     {
         return [
+            'banner_title' => 'Góc sinh nhật yêu thương',
+            'banner_subtitle' => 'Trao lời chúc – Gửi yêu thương – Gắn kết đồng nghiệp',
+            'card_title' => 'Happy Birthday',
+            'card_letter' => "Một tuổi mới,\nngàn điều tốt đẹp.",
+            'card_recipient_label' => 'GỬI ĐẾN',
+            'card_open_label' => 'Mở thiệp →',
             'gift_game_title' => 'Quay quà sinh nhật',
             'gift_game_hint' => 'Nhập mã email · Một lượt duy nhất',
             'quick_1' => 'Chúc bạn luôn tỏa sáng và tự tin trong mọi hành trình.',

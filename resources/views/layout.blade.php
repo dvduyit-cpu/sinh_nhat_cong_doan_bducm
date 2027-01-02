@@ -47,6 +47,7 @@
     <link rel="stylesheet" href="{{ asset('site-refresh.css') }}?v=2">@endif
     <link rel="stylesheet" href="{{ asset('card-motion.css') }}?v=1">
     <link rel="stylesheet" href="{{ asset('hero-typography.css') }}?v=2">
+    <link rel="stylesheet" href="{{ asset('card-alignment.css') }}?v=1">
 </head>
 
 <body

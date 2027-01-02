@@ -1,0 +1,10 @@
+/* Use one translation so the seal stays on the folds' meeting point. */
+.card-front .envelope-seal{left:50%!important;top:52%!important;translate:-50% -50%;transform:none!important;line-height:1}
+.card-front .envelope-letter em{white-space:pre-line}
+.one-page .card-front:after{content:attr(data-open-label)}
+.reference-page .card-front .envelope-recipient{top:66%;bottom:auto;gap:2px}
+.reference-page .card-front .envelope-recipient strong{margin:0;line-height:1.5}
+.reference-page .card-front .envelope-recipient small{max-width:100%;line-height:1.5}
+.reference-page .union-greeting h2,.reference-page .union-greeting p{font-family:Arial,'Segoe UI',sans-serif;font-style:normal;letter-spacing:normal;line-height:1.8;overflow-wrap:break-word;white-space:pre-line}
+.reference-page .union-greeting h2{font-weight:700;margin:12px auto 16px}
+.reference-page .union-greeting p{max-width:80ch;margin:20px auto 0;text-align:center}

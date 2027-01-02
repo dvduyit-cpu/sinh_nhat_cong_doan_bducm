@@ -15,7 +15,7 @@
         <section class="union-banner">
             @if($site['union_logo'])<img src="{{ asset($site['union_logo']) }}" alt="Logo Công đoàn" style="--logo-size:{{ (int) $site['union_logo_size'] }}px;--logo-mobile-size:{{ (int) $site['union_logo_mobile_size'] }}px">@endif
             @if($site['logo'])<img src="{{ asset($site['logo']) }}" alt="Logo Phân hiệu" style="--logo-size:{{ (int) $site['logo_size'] }}px;--logo-mobile-size:{{ (int) $site['logo_mobile_size'] }}px">@else<span class="banner-monogram">BĐU</span>@endif
-            <div><strong>{{ $site['site_name'] }}</strong><h2>Góc sinh nhật yêu thương</h2><p>Trao lời chúc – Gửi yêu thương – Gắn kết đồng nghiệp</p></div>
+            <div><strong>{{ $site['site_name'] }}</strong><h2>{{ $site['banner_title'] }}</h2><p>{{ $site['banner_subtitle'] }}</p></div>
         </section>
         <section class="birthday-hero">
             <div><span class="hero-eyebrow">{{ $site['hero_eyebrow'] }} · {{ today()->format('d / m / Y') }}</span>

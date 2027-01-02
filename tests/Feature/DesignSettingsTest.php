@@ -10,6 +10,26 @@ use Tests\TestCase;
 class DesignSettingsTest extends TestCase
 {
     use RefreshDatabase;
+    public function test_card_and_branch_greeting_text_can_be_edited_in_admin(): void
+    {
+        $data = SiteSettings::defaults();
+        foreach (['logo','union_logo','hero_image','memory_image_1','memory_image_2'] as $key) unset($data[$key]);
+        $data['card_title'] = 'Chúc mừng tuổi mới';
+        $data['card_letter'] = "Bình an\nHạnh phúc";
+        $data['extra_11'] = 'Lời chúc của đơn vị';
+        $data['copy_31'] = 'Phân hiệu chúc bạn nhiều niềm vui <script>test</script>';
+        $this->withSession(['admin' => true])->put('/admin/design', $data)->assertSessionHasNoErrors();
+        $this->assertSame($data['card_title'], SiteSettings::get()['card_title']);
+        $this->assertSame($data['card_letter'], SiteSettings::get()['card_letter']);
+        $this->get('/admin/design')->assertOk()->assertSee('Tiêu đề trên thiệp')
+            ->assertSee('Tiêu đề lời chúc Phân hiệu');
+        $this->get('/')->assertOk()->assertSee('Lời chúc của đơn vị')->assertSee('card-alignment.css')
+            ->assertSee('&lt;script&gt;test&lt;/script&gt;', false)->assertDontSee('<script>test</script>', false);
+        $person = new \App\Models\Member(['name' => 'An', 'gender' => 'female']);
+        $event = new \App\Models\BirthdayEvent(['name' => 'An', 'date' => today()->toDateString()]);
+        $this->blade('<x-greeting-card :event="$event" :person="$person" :preview="true" />', compact('event', 'person'))
+            ->assertSee('Chúc mừng tuổi mới')->assertSee('Bình an');
+    }
     public function test_logo_sizes_are_saved_independently_and_validated(): void
     {
         DB::table('settings')->insert(['name' => 'site_design', 'value' => json_encode([

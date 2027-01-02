@@ -96,7 +96,7 @@ class SiteSettings
     }
     public static function defaults(): array
     {
-        return array_merge(self::texts(), ['site_name'=>'BAN CHẤP HÀNH CÔNG ĐOÀN CƠ SỞ PHÂN HIỆU TRƯỜNG ĐẠI HỌC BÌNH DƯƠNG TẠI CÀ MAU','font'=>'vietnam','music_volume'=>27,'music_file'=>'','primary'=>'#0455b6','accent'=>'#ed3159','background'=>'#f8f7ff','surface'=>'#ffffff','text_color'=>'#172d55','spacing'=>24,'radius'=>18,'font_size'=>14,'logo'=>'','union_logo'=>'','hero_image'=>'','memory_image_1'=>'','memory_image_2'=>'','show_sidebar'=>true,'show_games'=>true,'show_memories'=>true,'show_greeting'=>true]);
+        return array_merge(['logo_size' => 150, 'logo_mobile_size' => 110, 'union_logo_size' => 140, 'union_logo_mobile_size' => 100], self::texts(), ['site_name'=>'BAN CHẤP HÀNH CÔNG ĐOÀN CƠ SỞ PHÂN HIỆU TRƯỜNG ĐẠI HỌC BÌNH DƯƠNG TẠI CÀ MAU','font'=>'vietnam','music_volume'=>27,'music_file'=>'','primary'=>'#0455b6','accent'=>'#ed3159','background'=>'#f8f7ff','surface'=>'#ffffff','text_color'=>'#172d55','spacing'=>24,'radius'=>18,'font_size'=>14,'logo'=>'','union_logo'=>'','hero_image'=>'','memory_image_1'=>'','memory_image_2'=>'','show_sidebar'=>true,'show_games'=>true,'show_memories'=>true,'show_greeting'=>true]);
     }
     public static function get(): array
     {

@@ -8,7 +8,7 @@ use Illuminate\Mail\Mailable;
 
 class BirthdayGreeting extends Mailable
 {
-    public function __construct(public BirthdayEvent $event, public bool $isTest = false) {}
+    public function __construct(public BirthdayEvent $event, public bool $isTest = false, public ?string $code = null, public ?string $codeExpiresAt = null) {}
 
     public function build(): static
     {

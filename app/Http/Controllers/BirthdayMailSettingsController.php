@@ -48,7 +48,8 @@ class BirthdayMailSettingsController extends Controller
     {
         abort_unless(in_array($kind, ['greeting', 'notice'], true), 404);
         $event = new BirthdayEvent(['id' => 'preview', 'name' => 'Nguyễn An', 'unit' => 'Phân hiệu', 'date' => today()->toDateString()]);
-        $mail = $kind === 'greeting' ? new BirthdayGreeting($event)
+        $event->setRelation('person', new Member(['birth_year' => today()->year - 30]));
+        $mail = $kind === 'greeting' ? new BirthdayGreeting($event, true, '123456', now()->addHours(24)->toDateTimeString())
             : new BirthdayNotice(new Member(['name' => 'Trần Bình']), collect([$event]));
         return response($mail->render())->header('Cache-Control', 'no-store');
     }
@@ -69,13 +70,14 @@ class BirthdayMailSettingsController extends Controller
             if ($gmail->configured()) Mail::purge('smtp');
             $event = new BirthdayEvent(['id' => 'preview', 'name' => 'Nguyễn An',
                 'unit' => 'Phân hiệu', 'date' => today()->toDateString()]);
+            $event->setRelation('person', new Member(['birth_year' => today()->year - 30]));
             $events = collect([$event,
                 new BirthdayEvent(['id' => 'preview-2', 'name' => 'Trần Bình', 'unit' => 'Phòng Hành chính', 'date' => today()->toDateString()]),
                 new BirthdayEvent(['id' => 'preview-3', 'name' => 'Lê Chi', 'unit' => 'Phòng Đào tạo', 'date' => today()->toDateString()]),
             ]);
             $kind = $data['kind'] ?? 'greeting';
             $mails = [];
-            if ($kind !== 'notice') $mails['thiệp cá nhân'] = new BirthdayGreeting($event, true);
+            if ($kind !== 'notice') $mails['thiệp cá nhân'] = new BirthdayGreeting($event, true, '123456', now()->addHours(24)->toDateTimeString());
             if ($kind !== 'greeting') $mails['thông báo tổng hợp'] = new BirthdayNotice(new Member(['name' => 'Bạn đồng nghiệp']), $events, true);
             $sent = [];
             $failed = [];

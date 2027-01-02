@@ -58,7 +58,7 @@ class GiftController extends Controller
                 if ($sendCount>=5) throw ValidationException::withMessages(['event'=>'Đã đạt giới hạn gửi mã. Vui lòng thử lại vào ngày mai.']);
                 $code=(string)random_int(100000,999999);
                 DB::table('gift_draws')->updateOrInsert(['event'=>$event->id],[
-                    'email'=>$email,'code_hash'=>Hash::make($code),'expires_at'=>now()->addMinutes(10),
+                    'email'=>$email,'code_hash'=>Hash::make($code),'expires_at'=>now()->addHours(24),
                     'sent_at'=>now(),'send_count'=>$sendCount+1,'attempts'=>0,
                 ]);
                 Mail::to($email)->send(new BirthdayGiftCode($locked->name,$code));
@@ -68,7 +68,7 @@ class GiftController extends Controller
             report($e);
             return response()->json(['message'=>'Chưa gửi được email. Vui lòng thử lại sau hoặc liên hệ quản trị viên.'],503);
         }
-        return response()->json(['message'=>'Mã bí mật đã được gửi đến email do quản trị viên đăng ký cho người sinh nhật. Mã có hiệu lực 10 phút.']);
+        return response()->json(['message'=>'Mã bí mật đã được gửi đến email do quản trị viên đăng ký cho người sinh nhật. Mã có hiệu lực 24 giờ. Mã mới thay thế mã cũ.']);
     }
 
     public function draw(Request $request, BirthdayEvent $event)
@@ -111,7 +111,7 @@ class GiftController extends Controller
         $result['award_id'] = $award?->id;
         $result['drawn_at'] = $award ? \Carbon\Carbon::parse($award->drawn_at)->format('d/m/Y H:i') : null;
         $sent=app(\App\Services\GiftReceipt::class)->send($event->id);
-        return response()->json($result+['receipt_sent'=>$sent,'message'=>$sent?'Thông tin quà tặng đã được gửi đến email của bạn. Vui lòng xuất trình email xác nhận tại Phòng Hành chính – Tổng hợp để nhận quà hiện vật nhé!':'Quà đã được lưu. Email kết quả chưa gửi được; quản trị viên có thể gửi lại, bạn không mất quà.']);
+        return response()->json($result+['receipt_sent'=>$sent,'message'=>$sent?'Phòng HCTH sẽ gửi quà đến cho bạn.':'Quà đã được lưu. Email kết quả chưa gửi được; quản trị viên có thể gửi lại, bạn không mất quà.']);
     }
 
     public function resend(BirthdayEvent $event) {

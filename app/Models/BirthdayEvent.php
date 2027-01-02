@@ -9,6 +9,11 @@ class BirthdayEvent extends Model {
     public $incrementing=false;
     protected $keyType='string';
     protected $guarded=[];
+    public function birthdayAge(): ?int {
+        $birthYear = $this->person?->birth_year;
+        $eventYear = (int) \Carbon\Carbon::parse($this->date)->year;
+        return $birthYear && $birthYear < $eventYear ? $eventYear - $birthYear : null;
+    }
     public function remainingGiftSpins(): int {
         if (!$this->availableForKeepsake()) return 0;
         $claimed = \Illuminate\Support\Facades\DB::table('gift_draws')->where('event', $this->id)->whereNotNull('prize')->exists();

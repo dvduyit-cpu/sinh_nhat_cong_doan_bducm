@@ -10,6 +10,26 @@ use Tests\TestCase;
 class DesignSettingsTest extends TestCase
 {
     use RefreshDatabase;
+    public function test_logo_sizes_are_saved_independently_and_validated(): void
+    {
+        DB::table('settings')->insert(['name' => 'site_design', 'value' => json_encode([
+            'logo' => 'uploads/design/school.png', 'union_logo' => 'uploads/design/union.png',
+        ])]);
+        $data = SiteSettings::defaults();
+        foreach (['logo','union_logo','hero_image','memory_image_1','memory_image_2'] as $key) unset($data[$key]);
+        $data = array_replace($data, ['logo_size' => 220, 'union_logo_size' => 180, 'logo_mobile_size' => 130, 'union_logo_mobile_size' => 90]);
+        $this->withSession(['admin' => true])->put('/admin/design', $data)->assertSessionHasNoErrors();
+        $this->assertSame(220, SiteSettings::get()['logo_size']);
+        $this->assertSame(180, SiteSettings::get()['union_logo_size']);
+        $this->get('/')->assertOk()->assertSee('--logo-size:220px;--logo-mobile-size:130px', false)
+            ->assertSee('--logo-size:180px;--logo-mobile-size:90px', false);
+        $this->get('/admin/design')->assertOk()->assertSee('name="logo_size"', false)
+            ->assertSee('data-logo-remove-white', false);
+        $data['logo_size'] = 321;
+        $data['union_logo_mobile_size'] = 0;
+        $this->put('/admin/design', $data)->assertSessionHasErrors(['logo_size', 'union_logo_mobile_size']);
+        $this->assertSame(220, SiteSettings::get()['logo_size']);
+    }
     public function test_music_upload_preservation_and_removal(): void
     {
         $data = SiteSettings::defaults();

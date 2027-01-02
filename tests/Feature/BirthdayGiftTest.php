@@ -39,7 +39,7 @@ class BirthdayGiftTest extends TestCase
         $code=$this->code($event);
         $this->postJson(route('card.unlock',$event),['code'=>$code])->assertOk()->assertJsonPath('url',route('events.show',$event))->assertSessionHas('unlocked_cards.'.$event->id,true);
         $this->assertNull(DB::table('gift_draws')->value('prize'));
-        $this->flushSession();$this->travel(10)->minutes();
+        $this->flushSession();$this->travel(24)->hours();
         $this->postJson(route('card.unlock',$event),['code'=>$code])->assertUnprocessable();
     }
     public function test_code_is_only_emailed_to_registered_member_and_one_prize_is_permanent(): void {
@@ -111,7 +111,7 @@ class BirthdayGiftTest extends TestCase
         $this->postJson(route('gift.draw',$event),['code'=>$code])->assertUnprocessable();
         $this->assertNull(DB::table('gift_draws')->value('prize'));
         $this->travel(61)->seconds();$code=$this->code($event);
-        $this->travel(10)->minutes();
+        DB::table('gift_draws')->where('event',$event->id)->update(['expires_at'=>now()]);
         $this->postJson(route('gift.draw',$event),['code'=>$code])->assertUnprocessable();
         $this->assertNull(DB::table('gift_draws')->value('prize'));
     }

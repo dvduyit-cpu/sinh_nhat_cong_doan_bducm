@@ -24,3 +24,8 @@
     .one-page .union-banner h2{font-size:clamp(22px,5.8vw,28px);line-height:1.3;margin:12px 0 10px;text-wrap:balance}
     .one-page .union-banner p{max-width:32ch;margin:0 auto;font-size:13px;line-height:1.7;text-wrap:balance}
 }
+/* Logos sit directly on the banner; each has its own saved display size. */
+.one-page .union-banner{flex-wrap:wrap;isolation:isolate}
+.one-page .union-banner>img{box-sizing:border-box;width:var(--logo-size,140px);height:var(--logo-size,140px);max-width:100%;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;object-fit:contain;mix-blend-mode:multiply}
+.one-page .union-banner>div{flex:1 1 280px}
+@media(max-width:700px){.one-page .union-banner>img{width:var(--logo-mobile-size,100px);height:var(--logo-mobile-size,100px);padding:0;border-radius:0}.one-page .union-banner>div{flex:0 0 100%}}

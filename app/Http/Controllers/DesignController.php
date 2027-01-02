@@ -17,6 +17,10 @@ class DesignController extends Controller
         foreach (['primary','accent','background','surface','text_color'] as $key) $rules[$key] = ['required','regex:/^#[0-9a-fA-F]{6}$/'];
         foreach (SiteSettings::texts() as $key=>$text) $rules[$key] = 'required|string|max:3000';
         $rules['music_volume'] = 'sometimes|required|integer|between:0,100';
+        foreach (['logo', 'union_logo'] as $logo) {
+            $rules[$logo.'_size'] = 'sometimes|required|integer|between:40,320';
+            $rules[$logo.'_mobile_size'] = 'sometimes|required|integer|between:32,160';
+        }
         $rules['music_file'] = 'nullable|file|mimes:mp3,wav,ogg|extensions:mp3,wav,ogg|max:20480';
         $rules['remove_music_file'] = 'sometimes|boolean';
         foreach (['heading', 'birthday', 'description'] as $part) {

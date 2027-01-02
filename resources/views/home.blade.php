@@ -4,7 +4,7 @@
 @push('styles')
     <link rel="stylesheet" href="{{ asset('fonts/hero-fonts.css') }}?v=1">
     <link rel="stylesheet" href="{{ asset('reference.css') }}?v=2">
-<link rel="stylesheet" href="{{ asset('one-page.css') }}?v=6">@endpush
+<link rel="stylesheet" href="{{ asset('one-page.css') }}?v=7">@endpush
 @push('scripts')
     <script src="{{ asset('reference.js') }}?v=4" defer></script>
 <script src="{{ asset('one-page.js') }}?v=5" defer></script>@endpush
@@ -13,8 +13,8 @@
 <div class="birthday-layout without-sidebar one-page">
     <div class="birthday-main">
         <section class="union-banner">
-            @if($site['union_logo'])<img src="{{ asset($site['union_logo']) }}" alt="Logo Công đoàn">@endif
-            @if($site['logo'])<img src="{{ asset($site['logo']) }}" alt="Logo Phân hiệu">@else<span class="banner-monogram">BĐU</span>@endif
+            @if($site['union_logo'])<img src="{{ asset($site['union_logo']) }}" alt="Logo Công đoàn" style="--logo-size:{{ (int) $site['union_logo_size'] }}px;--logo-mobile-size:{{ (int) $site['union_logo_mobile_size'] }}px">@endif
+            @if($site['logo'])<img src="{{ asset($site['logo']) }}" alt="Logo Phân hiệu" style="--logo-size:{{ (int) $site['logo_size'] }}px;--logo-mobile-size:{{ (int) $site['logo_mobile_size'] }}px">@else<span class="banner-monogram">BĐU</span>@endif
             <div><strong>{{ $site['site_name'] }}</strong><h2>Góc sinh nhật yêu thương</h2><p>Trao lời chúc – Gửi yêu thương – Gắn kết đồng nghiệp</p></div>
         </section>
         <section class="birthday-hero">
@@ -63,5 +63,5 @@
         <div class="union-footer"><b>{{ $site['site_name'] }}</b><span>{{ $site['copy_33'] }}</span></div>
     </div>
 </div>
-<dialog id="card-unlock" aria-labelledby="unlock-title"><form data-unlock-form data-csrf="{{ csrf_token() }}"><button type="button" class="unlock-close" aria-label="Đóng">×</button><span class="unlock-icon">💌</span><h2 id="unlock-title">Một tấm thiệp dành riêng cho bạn</h2><p data-unlock-name></p><p>Nhận mã tại email cá nhân đã đăng ký để mở thiệp và khám phá món quà sinh nhật.</p><button type="button" data-card-code>Gửi mã qua email cá nhân</button><label>Mã mở thiệp<input name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required placeholder="Nhập mã gồm 6 số"></label><button type="submit">Mở thiệp →</button><p data-unlock-status role="status" aria-live="polite"></p></form></dialog>
+<dialog id="card-unlock" aria-labelledby="unlock-title"><form data-unlock-form data-csrf="{{ csrf_token() }}"><button type="button" class="unlock-close" aria-label="Đóng">×</button><span class="unlock-icon">💌</span><h2 id="unlock-title">Một tấm thiệp dành riêng cho bạn</h2><p data-unlock-name></p><p>Nhập mã trong email chúc mừng sinh nhật để mở thiệp. Mã có hiệu lực 24 giờ. Nếu chưa nhận được hoặc mã hết hạn, bạn có thể gửi mã mới bên dưới; mã mới thay thế mã cũ.</p><button type="button" data-card-code>Gửi mã qua email cá nhân</button><label>Mã mở thiệp<input name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required placeholder="Nhập mã gồm 6 số"></label><button type="submit">Mở thiệp →</button><p data-unlock-status role="status" aria-live="polite"></p></form></dialog>
 @endsection

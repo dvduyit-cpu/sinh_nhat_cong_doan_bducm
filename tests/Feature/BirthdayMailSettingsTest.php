@@ -24,6 +24,19 @@ class BirthdayMailSettingsTest extends TestCase
             'day' => 30, 'month' => 12, 'active' => true, 'email' => $id.'@example.test'], $extra));
     }
 
+    public function test_greeting_shows_age_for_the_event_year_and_hides_it_without_a_birth_year(): void
+    {
+        $person = $this->member('birthday', ['birth_year' => 1990]);
+        $event = new BirthdayEvent(['id' => 'birthday-2026', 'name' => $person->name, 'date' => '2026-12-30']);
+        $event->setRelation('person', $person);
+        DB::table('settings')->insert(['name' => 'birthday_mail_templates', 'value' => json_encode([
+            'greeting_body' => 'Lời chúc đã lưu',
+        ])]);
+        $this->assertStringContainsString('Chúc mừng sinh nhật lần thứ 36!', (new BirthdayGreeting($event))->render());
+        $person->birth_year = null;
+        $this->assertStringNotContainsString('Chúc mừng sinh nhật lần thứ', (new BirthdayGreeting($event))->render());
+    }
+
     public function test_admin_can_send_the_saved_birthday_template_to_an_arbitrary_test_address(): void
     {
         config(['mail.default' => 'smtp']);
@@ -42,6 +55,7 @@ class BirthdayMailSettingsTest extends TestCase
             $html = $mail->render();
             $this->assertSame('[Gửi thử] Happy Nguyễn An', $mail->subject);
             $this->assertStringContainsString('Custom saved birthday message', $html);
+            $this->assertStringContainsString('Chúc mừng sinh nhật lần thứ 30!', $html);
             $this->assertStringContainsString('href="https://example.test/birthday/"', $html);
             $this->assertStringNotContainsString('/events/preview', $html);
             return $mail->hasTo('anyone@example.test');
@@ -150,7 +164,7 @@ class BirthdayMailSettingsTest extends TestCase
         $this->get('/admin/birthday-mail')->assertOk()->assertSee('Dear {name}');
         $this->get('/admin/birthday-mail/preview/greeting')->assertOk()->assertSee('Dear Nguyễn An')
             ->assertSee('&lt;script&gt;alert(1)&lt;/script&gt;', false)
-            ->assertDontSee('<script>', false)->assertSee('http://103.124.95.145/~nhconvrx/public/events/preview', false);
+            ->assertDontSee('<script>', false)->assertSee('href="http://103.124.95.145/~nhconvrx/public/"', false)->assertSee('123456')->assertSee('24 giờ');
         $this->get('/admin/birthday-mail/preview/notice')->assertOk()->assertSee('Today: Nguyễn An')
             ->assertSee('http://103.124.95.145/~nhconvrx/public/#send-wish', false);
         $this->get('/admin/birthday-mail/preview/invalid')->assertNotFound();

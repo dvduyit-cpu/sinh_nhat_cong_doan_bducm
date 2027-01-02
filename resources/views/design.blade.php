@@ -22,6 +22,8 @@
                                             src="{{ asset($site[$key]) }}" alt="{{ $label }}"><label class="check-row"><input
                                         type="checkbox" name="remove_{{ $key }}" value="1"> Gỡ ảnh hiện tại</label>@endif
                                 @if(in_array($key, ['logo', 'union_logo']))
+                                    <label>Cỡ logo máy tính (px)<input type="number" name="{{ $key }}_size" min="40" max="320" value="{{ old($key.'_size', $site[$key.'_size']) }}" required></label>
+                                    <label>Cỡ logo điện thoại (px)<input type="number" name="{{ $key }}_mobile_size" min="32" max="160" value="{{ old($key.'_mobile_size', $site[$key.'_mobile_size']) }}" required></label>
                                     <button type="button" data-logo-editor="{{ $key }}" data-logo-label="{{ $label }}">Zoom / Cắt logo</button>
                                     <small data-logo-status role="status"></small>
                                 @endif
@@ -139,6 +141,8 @@
         <label>Zoom <output data-logo-zoom-value>100%</output><input data-logo-zoom type="range" min="0.25" max="4" step="0.01" value="1"></label>
         <label>Vị trí ngang<input data-logo-x type="range" min="-500" max="500" value="0"></label>
         <label>Vị trí dọc<input data-logo-y type="range" min="-500" max="500" value="0"></label>
+        <label class="check-row"><input type="checkbox" data-logo-remove-white> Xóa nền trắng sát mép ảnh và thu gọn khoảng trống</label>
+        <small>Bật để xuất logo PNG nền trong suốt. Xem trước trước khi áp dụng; các chi tiết trắng bên trong logo được giữ lại.</small>
         <p data-logo-error role="alert"></p>
         <div class="logo-editor-actions"><button type="button" data-logo-reset>Đặt lại</button><button type="button" data-logo-cancel>Hủy</button><button type="button" data-logo-apply>Áp dụng cắt</button></div>
         <small>Logo được xuất PNG 500 × 500 px. Bấm “Lưu giao diện & nội dung” để lưu lên website.</small>
@@ -150,4 +154,4 @@
 @endpush
 @push('scripts')
 <script src="{{ asset('customization.js') }}?v=4" defer></script>
-<script src="{{ asset('logo-editor.js') }}?v=1" defer></script>@endpush
+<script src="{{ asset('logo-editor.js') }}?v=2" defer></script>@endpush

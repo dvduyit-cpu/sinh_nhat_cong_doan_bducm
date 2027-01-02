@@ -28,8 +28,20 @@ class BirthdayGreetings
                     throw new \RuntimeException('Cần cấu hình Gmail hoặc SMTP trước khi gửi email sinh nhật.');
                 }
                 try {
-                    Mail::to($event->person->email)->send(new BirthdayGreeting($event));
-                    DB::table('settings')->insert(['name' => $key, 'value' => now()->toIso8601String()]);
+                    DB::transaction(function () use ($event, $key) {
+                        BirthdayEvent::whereKey($event->id)->lockForUpdate()->firstOrFail();
+                        $code = (string) random_int(100000, 999999);
+                        $expiresAt = now()->addHours(24);
+                        $draw = DB::table('gift_draws')->where('event', $event->id)->first();
+                        DB::table('gift_draws')->updateOrInsert(['event' => $event->id], [
+                            'email' => $event->person->email,
+                            'code_hash' => \Illuminate\Support\Facades\Hash::make($code),
+                            'expires_at' => $expiresAt, 'sent_at' => now(),
+                            'send_count' => ($draw->send_count ?? 0) + 1, 'attempts' => 0,
+                        ]);
+                        Mail::to($event->person->email)->send(new BirthdayGreeting($event, false, $code, $expiresAt->toDateTimeString()));
+                        DB::table('settings')->insert(['name' => $key, 'value' => now()->toIso8601String()]);
+                    });
                     $sent++;
                 } catch (\Throwable $e) {
                     report($e);
